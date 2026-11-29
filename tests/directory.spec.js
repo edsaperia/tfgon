@@ -137,3 +137,48 @@ test('one organiser reads "Organiser" with no list; two read "Organisers" as a l
   const southWest = page.locator('#community-tech4good-south-west-body');
   await expect(southWest.locator('dt:text-is("Organisers") + dd li')).toHaveText(['Annie Legge', 'Ed Howarth']);
 });
+
+// Ed, 2026-11-29: the directory entries have the folds' chevron on the left
+// (no + at the far right), and in each list the first letter of every box's
+// main text sits on one vertical line.
+test('each directory entry has a chevron left of its name, which turns when opened, and no +', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' }); // the chevron turns at once, not over 0.15s
+  await openPage(page, '/#directory');
+  const entries = page.locator('#community-list .community');
+  const n = await entries.count();
+  expect(n).toBe(8);
+  for (let i = 0; i < n; i++) {
+    const toggle = entries.nth(i).locator('.fold-toggle');
+    const read = () => toggle.evaluate((t) => ({
+      chevron: t.querySelector('.fold-chevron').getBoundingClientRect().right,
+      name: t.querySelector('.community-name').getBoundingClientRect().left,
+      after: getComputedStyle(t, '::after').content,
+      turn: getComputedStyle(t.querySelector('.fold-chevron'), '::before').transform,
+    }));
+    const closed = await read();
+    expect(closed.chevron).toBeLessThanOrEqual(closed.name);
+    expect(['none', 'normal']).toContain(closed.after);
+    await toggle.click();
+    const open = await read();
+    expect(open.turn).not.toBe(closed.turn);
+  }
+});
+
+async function leftEdges(page, selectors) {
+  return page.evaluate((sels) => sels.flatMap((s) => Array.from(document.querySelectorAll(s)).map((n) => [s, Math.round(n.getBoundingClientRect().left * 10) / 10])), selectors);
+}
+test('one left text edge in the events list and in the directory column', async ({ page }) => {
+  await openPage(page);
+  await page.locator('#past-events .fold-toggle').click();
+  await page.locator('.past .fold-toggle').click();
+  await page.locator('#community-list').getByRole('button', { name: /Tech4Good South West/ }).click();
+  for (const group of [
+    ['.event .event-date', '#past-events .fold-label'],
+    ['#community-list .community-name', '.past .fold-label', '.past-item h4'],
+  ]) {
+    const edges = await leftEdges(page, group);
+    expect(edges.length).toBeGreaterThan(5);
+    const xs = edges.map((e) => e[1]);
+    expect(Math.max(...xs) - Math.min(...xs), JSON.stringify(edges)).toBeLessThanOrEqual(1);
+  }
+});

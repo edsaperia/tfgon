@@ -198,6 +198,7 @@
   function entryFor(community) {
     var bodyId = 'community-' + community.id + '-body';
     var toggle = el('button', { type: 'button', className: 'fold-toggle', 'aria-expanded': 'false', 'aria-controls': bodyId }, [
+      el('span', { className: 'fold-chevron', 'aria-hidden': 'true' }),
       el('span', { className: 'community-dot' + (community.pin && community.pin.online ? ' community-dot-none' : ''), 'aria-hidden': 'true' }),
       el('span', { className: 'community-name', text: community.name })
     ]);
