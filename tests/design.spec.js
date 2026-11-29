@@ -71,10 +71,12 @@ test('each browser-tab icon the page links to exists and loads', async ({ page, 
 // "the page background is dark throughout" in second-pass.spec.js (Ed's second
 // design pass made the whole page dark).
 
-test('the mark is in the header beside the name, and the placeholder is gone', async ({ page }) => {
+// Ed removed the header and menu (2026-11-29): the mark now sits beside the
+// title over the opening collage.
+test('the mark is beside the title over the collage, and the placeholder is gone', async ({ page }) => {
   await openPage(page);
-  await expect(page.locator('.site-header img.brand-mark')).toHaveAttribute('src', 'img/mark.svg');
-  await expect(page.locator('.site-header .brand-name')).toHaveText(/Tech for Good\s*Organisers Network/);
+  await expect(page.locator('#collage img.collage-mark')).toHaveAttribute('src', 'img/mark.svg');
+  await expect(page.locator('#collage h1')).toHaveText(/Tech for Good\s*Organisers Network/);
   await expect(page.getByText('logo', { exact: true })).toHaveCount(0);
 });
 

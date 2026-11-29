@@ -42,18 +42,7 @@ for (const section of SECTIONS) {
   });
 }
 
-test('a link within the page opens a closed section', async ({ page }) => {
-  // The intro's "Find out how to join" link is gone (Ed removed it); the
-  // header's Join link does the same job.
-  await openPage(page);
-  const join = page.locator('.site-nav').getByRole('link', { name: 'Join', exact: true });
-  await expect(page.locator('#join-body')).toBeHidden();
-  await join.click();
-  await expect(page.locator('#join-body')).toBeVisible();
-
-  // Closing it and following the same link again (no hash change) opens it again.
-  await page.getByRole('button', { name: 'Join the network', exact: true }).click();
-  await expect(page.locator('#join-body')).toBeHidden();
-  await join.click();
-  await expect(page.locator('#join-body')).toBeVisible();
-});
+// "A link within the page opens a closed section" is removed: Ed removed the
+// header and menu (2026-11-29), and with them the page's last in-page links to
+// the sections. The #events, #join and #directory links above still open
+// their sections, and the code that handles in-page links stays for any added later.

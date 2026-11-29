@@ -137,11 +137,12 @@ test('on desktop each circle has a line to its entry, and on a phone none does',
 test('each of the four member photos loads from the page itself, with alt text and a fixed size', async ({ page, baseURL }) => {
   await openPage(page);
   await openEverything(page);
-  const imgs = page.locator('main img');
+  // The photos are in the opening collage, above <main> (Ed, 2026-11-29).
+  const imgs = page.locator('img[src$=".jpg"]');
   const srcs = await imgs.evaluateAll((is) => is.map((i) => i.getAttribute('src')));
   expect(srcs.sort()).toEqual([...PHOTOS].sort());
   for (const src of PHOTOS) {
-    const img = page.locator(`main img[src="${src}"]`);
+    const img = page.locator(`img[src="${src}"]`);
     await img.scrollIntoViewIfNeeded();
     const info = await img.evaluate(async (i) => { await i.decode(); return {
       url: i.currentSrc, alt: i.getAttribute('alt'), w: i.getAttribute('width'), h: i.getAttribute('height'), natural: i.naturalWidth,

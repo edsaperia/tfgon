@@ -12,65 +12,50 @@
   <link rel="preload" href="fonts/outfit-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/outfit-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/site.css">
+  <!-- TEMPORARY, for Ed to compare the three title styles (?title=white|neon|glow); removed once he picks. -->
+  <script>(function () { var t = new URLSearchParams(location.search).get('title'); document.documentElement.setAttribute('data-title', ['white', 'neon', 'glow'].indexOf(t) !== -1 ? t : 'glow'); })();</script>
   <script src="js/config.js" defer></script>
   <script src="js/site.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to the content</a>
 
-  <header class="site-header">
-    <div class="wrap header-inner">
-      <a class="brand" href="#intro">
-        <img class="brand-mark" src="img/mark.svg" alt="" width="48" height="48">
-        <span class="brand-name"><span class="brand-line-1">Tech for Good</span> <span class="brand-line-2">Organisers Network</span></span>
-      </a>
-      <nav class="site-nav" aria-label="Sections">
-        <ul>
-          <li><a href="#events">Events</a></li>
-          <li><a href="#join">Join</a></li>
-          <li><a href="#directory">Directory</a></li>
-        </ul>
-      </nav>
+  <div class="collage" id="collage">
+    <div class="collage-grid">
+      <img class="collage-photo photo-tyne" src="img/members-tyne-bridge.jpg" width="1200" height="900" alt="About ten network members smiling together on the quayside under the Tyne Bridge in Newcastle.">
+      <img class="collage-photo photo-street" src="img/members-street.jpg" width="1200" height="550" alt="Members of the Tech for Good Organisers Network smiling and pulling faces for the camera on a street at night, in 2022.">
+      <img class="collage-photo photo-dinner" src="img/members-dinner.jpg" width="800" height="588" alt="About ten network members round a long dinner table, raising their drinks and smiling at the camera.">
+      <img class="collage-photo photo-table" src="img/members-table.jpg" width="640" height="738" alt="A group of network members around a long table in a bar, smiling at the camera.">
     </div>
-  </header>
+    <div class="collage-title">
+      <div class="collage-title-inner">
+        <img class="collage-mark" src="img/mark.svg" alt="" width="96" height="96">
+        <h1 class="title"><span class="title-line"><span class="title-word title-word-1">Tech</span> <span class="title-word title-word-2">for</span> <span class="title-word title-word-3">Good</span></span> <span class="title-line"><span class="title-word title-word-4">Organisers</span> <span class="title-word title-word-5">Network</span></span></h1>
+      </div>
+    </div>
+  </div>
 
   <main id="main" class="wrap">
 
     <section class="intro" id="intro" aria-label="About the network">
-      <figure class="purpose">
-        <blockquote>
-          <p>Tech for Good Organisers Network UK brings together people running tech for good communities to share knowledge, strengthen existing networks, and support new ones so the movement can have real, lasting impact.</p>
-        </blockquote>
-      </figure>
-
-      <figure class="photo photo-wide">
-        <img src="img/members-tyne-bridge.jpg" width="1200" height="900" alt="About ten network members smiling together on the quayside under the Tyne Bridge in Newcastle.">
-      </figure>
+      <blockquote class="purpose">
+        <p>Tech for Good Organisers Network UK brings together people running tech for good communities to share knowledge, strengthen existing networks, and support new ones so the movement can have real, lasting impact.</p>
+      </blockquote>
     </section>
 
     <section class="fold" id="events" aria-labelledby="events-heading">
       <h2 class="fold-heading" id="events-heading"><button type="button" class="fold-toggle" aria-expanded="true" aria-controls="events-body">TFGON events</button></h2>
-      <div class="fold-body with-photo" id="events-body">
-        <figure class="photo">
-          <img src="img/members-dinner.jpg" width="800" height="588" loading="lazy" alt="About ten network members round a long dinner table, raising their drinks and smiling at the camera.">
-        </figure>
-        <div>
+      <div class="fold-body" id="events-body">
           <h3>Upcoming</h3>
           <ul class="event-list" id="events-upcoming"><li class="loading">Loading events…</li></ul>
           <h3>Past</h3>
           <ul class="event-list event-list-past" id="events-past"></ul>
-        </div>
       </div>
     </section>
 
     <section class="fold" id="join" aria-labelledby="join-heading">
       <h2 class="fold-heading" id="join-heading"><button type="button" class="fold-toggle" aria-expanded="true" aria-controls="join-body">Join the network</button></h2>
       <div class="fold-body" id="join-body">
-        <div class="with-photo">
-          <figure class="photo">
-            <img src="img/members-table.jpg" width="640" height="738" loading="lazy" alt="A group of network members around a long table in a bar, smiling at the camera.">
-          </figure>
-          <div>
             <p>The network is for people who run tech-for-good communities in the UK. If you run a community and would like to be part of it, you can apply:</p>
 
         <form class="apply" id="apply-form" novalidate>
@@ -96,8 +81,6 @@
           <button type="submit" class="button-primary">Send application</button>
           <div class="form-status" id="apply-status" role="status" aria-live="polite" tabindex="-1"></div>
         </form>
-          </div>
-        </div>
       </div>
     </section>
 
@@ -155,9 +138,6 @@
         <section class="past" aria-labelledby="past-heading">
           <h3 class="fold-heading" id="past-heading"><button type="button" class="fold-toggle" aria-expanded="true" aria-controls="past-body">Communities that helped build the network</button></h3>
           <div class="fold-body" id="past-body">
-            <figure class="photo photo-past">
-              <img src="img/members-street.jpg" width="1200" height="550" loading="lazy" alt="Members of the Tech for Good Organisers Network smiling and pulling faces for the camera on a street at night, in 2022.">
-            </figure>
             <ul class="past-list" id="past-list"></ul>
           </div>
         </section>

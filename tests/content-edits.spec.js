@@ -10,7 +10,8 @@ test('the intro has no fold button and is always shown', async ({ page }) => {
   await expect(intro.locator('.fold-toggle')).toHaveCount(0);
   await expect(intro.locator('h2')).toHaveCount(0);
   await expect(intro.locator('blockquote')).toHaveText('Tech for Good Organisers Network UK brings together people running tech for good communities to share knowledge, strengthen existing networks, and support new ones so the movement can have real, lasting impact.');
-  await expect(intro.locator('img[src="img/members-tyne-bridge.jpg"]')).toBeVisible();
+  // The Tyne Bridge photo moved into the opening collage (Ed, 2026-11-29); collage.spec.js checks it there.
+  await expect(intro.locator('img')).toHaveCount(0);
 });
 
 test('the events list is exactly these six, date and name only, in this order', async ({ page }) => {

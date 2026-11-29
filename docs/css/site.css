@@ -106,26 +106,61 @@ h3 { font-size: 1.15rem; margin: 1.6em 0 0.5em; }
 
 .tbc, .loading { color: var(--text-soft); }
 
-/* Header ---------------------------------------------------------------- */
+/* The opening collage: full bleed at the very top, the title over it ---- */
+/* Each photo is cropped by object-fit and a focal point (object-position),
+   so the files stay whole and a crop is one line to adjust. */
 
-.site-header { border-bottom: 1px solid var(--line); }
-.header-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1.5rem; padding-top: 1rem; padding-bottom: 1rem; }
-
-.site-header .brand { display: flex; align-items: center; gap: 0.8rem; text-decoration: none; color: var(--text); }
-/* The mark keeps its own ink tile; a hairline lets its edge show on the ink page. */
-.brand-mark { flex: none; display: block; width: 48px; height: 48px; border-radius: 6px; box-shadow: 0 0 0 1px var(--line); }
-/* Bold "Tech for Good" over regular "Organisers Network"; one bold line when compact. */
-.brand-name { display: flex; flex-direction: column; font-size: 1.3rem; line-height: 1.1; }
-.brand-line-1 { font-weight: 700; }
-.brand-line-2 { font-weight: 400; }
-@media (max-width: 30rem) {
-  .brand-mark { width: 36px; height: 36px; }
-  .brand-name { display: block; font-size: 1.05rem; font-weight: 700; }
-  .brand-line-2 { font-weight: 700; }
+.collage { position: relative; width: 100%; margin: 0; background: var(--sunken); }
+.collage-grid {
+  display: grid; gap: 3px;
+  grid-template-columns: 1.6fr 1fr 1fr; grid-template-rows: 1fr 1fr;
+  height: clamp(26rem, 86vh, 54vw);
+}
+.collage-photo { display: block; width: 100%; height: 100%; object-fit: cover; min-width: 0; min-height: 0; }
+.photo-tyne   { grid-column: 1; grid-row: 1 / span 2; object-position: 50% 62%; }
+.photo-street { grid-column: 2 / span 2; grid-row: 1;  object-position: 50% 52%; }
+.photo-dinner { grid-column: 2; grid-row: 2;           object-position: 42% 45%; }
+.photo-table  { grid-column: 3; grid-row: 2;           object-position: 45% 60%; }
+@media (max-width: 40rem) {
+  /* A phone: a 2 x 2 grid, full width. The title band covers the bottom row,
+     so the bottom row holds the two photos whose faces sit high in a square. */
+  .collage-grid { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; height: 100vw; }
+  .photo-dinner { grid-column: 1; grid-row: 1; object-position: 30% 50%; }
+  .photo-table  { grid-column: 2; grid-row: 1; object-position: 38% 62%; }
+  .photo-tyne   { grid-column: 1; grid-row: 2; object-position: 50% 50%; }
+  .photo-street { grid-column: 2; grid-row: 2; object-position: 32% 50%; }
 }
 
-.site-nav ul { list-style: none; display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; margin: 0; padding: 0; }
-.site-nav a { font-weight: 700; }
+/* The title band: a dark gradient along the bottom of the collage, so the
+   title reads on every crop (tests/collage.spec.js measures the worst case). */
+.collage-title {
+  position: absolute; left: 0; bottom: 0;
+  /* Desktop: over the bottom of the large Tyne Bridge tile only (legs and
+     pavement), clear of every face; its left edge lines up with the page text. */
+  width: calc((100% - 6px) * 1.6 / 3.6);
+  padding: 6rem 1rem 1.6rem max(16px, calc((100vw - var(--wrap)) / 2 + 16px));
+  background: linear-gradient(to top, rgba(23, 33, 43, 0.95) 0%, rgba(23, 33, 43, 0.9) 58%, rgba(23, 33, 43, 0) 100%);
+}
+.collage-title-inner { display: flex; align-items: center; gap: clamp(0.75rem, 1.5vw, 1.25rem); }
+.collage-mark { flex: none; width: clamp(48px, 5.4vw, 84px); height: auto; border-radius: 8px; box-shadow: 0 0 0 1px var(--line); }
+.title { margin: 0; font-size: clamp(1.5rem, 2.55vw, 2.8rem); font-weight: 700; line-height: 1.04; letter-spacing: -0.01em; }
+.title-line { display: block; }
+@media (max-width: 40rem) {
+  .collage-title { width: 100%; padding: 2.25rem 16px 0.9rem; }
+  .title { font-size: clamp(1.5rem, 7.4vw, 2.2rem); }
+}
+
+/* The three title styles, for Ed to choose from (?title=white|neon|glow; TEMPORARY). */
+.title-word { color: var(--text); }
+[data-title="white"] .title-word { text-shadow: none; }
+[data-title="glow"] .title-word {
+  text-shadow: 0 0 2px rgba(255, 255, 255, 0.9), 0 0 10px var(--pink), 0 0 22px var(--blue), 0 0 38px var(--green);
+}
+[data-title="neon"] .title-word-1 { color: var(--yellow); }
+[data-title="neon"] .title-word-2 { color: var(--green); }
+[data-title="neon"] .title-word-3 { color: var(--blue); }
+[data-title="neon"] .title-word-4 { color: var(--pink); }
+[data-title="neon"] .title-word-5 { color: var(--yellow); }
 
 /* Folding sections ------------------------------------------------------ */
 
@@ -161,29 +196,11 @@ main { padding-top: 1.5rem; padding-bottom: 3rem; }
 
 .fold-body { padding-bottom: 2rem; }
 
-/* Photos ---------------------------------------------------------------- */
+/* Intro: the statement of purpose, plain, directly under the collage --- */
 
-.photo { margin: 0; }
-.photo img { display: block; width: 100%; height: auto; border-radius: var(--radius); background: var(--raised); }
-.photo-wide { margin: 0 0 1.5rem; }
-.photo-wide img { aspect-ratio: 2 / 1; object-fit: cover; object-position: 50% 72%; }
-.photo-past { max-width: 40rem; margin: 0 0 1rem; }
-
-/* A section whose words sit beside a photo on desktop, above it on a phone. */
-.with-photo { display: grid; gap: 1.5rem; grid-template-columns: 1fr; align-items: start; }
-.with-photo .photo { max-width: 24rem; }
-@media (min-width: 52rem) {
-  .with-photo { grid-template-columns: 1fr minmax(14rem, 20rem); }
-  .with-photo .photo { order: 2; }
-}
-
-/* Intro: always shown, no heading, no fold ------------------------------ */
-
-.intro { padding: 0.5rem 0 1.75rem; border-bottom: 1px solid var(--line); }
-
-.purpose { margin: 0 0 1.5rem; padding: 1.25rem 1.5rem; background: var(--raised); border-left: 6px solid var(--pink); border-radius: 0 var(--radius) var(--radius) 0; }
-.purpose blockquote { margin: 0; font-size: 1.3rem; line-height: 1.45; font-weight: 700; }
-.purpose blockquote p { margin: 0; }
+.intro { padding: 0.25rem 0 1.75rem; border-bottom: 1px solid var(--line); }
+.purpose { margin: 0; max-width: 52rem; font-size: clamp(1.2rem, 2.2vw, 1.5rem); line-height: 1.45; font-weight: 700; }
+.purpose p { margin: 0; }
 
 /* Events ---------------------------------------------------------------- */
 
