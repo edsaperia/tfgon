@@ -144,5 +144,24 @@ test('the mark and title sit at the top left of the lead photo', async ({ page }
   expect(geo.title[1] - ly, 'title near the top').toBeLessThan(lh * 0.3);
   expect(geo.title[2] - ly, 'title in the upper half').toBeLessThan(lh * 0.5);
   expect(geo.mark[0] - lx, 'mark at the left').toBeLessThan(lw * 0.3);
-  expect(geo.bg).toMatch(/linear-gradient\(rgba\(23, 33, 43/); // darkest at the top (default direction: to bottom)
+});
+
+// Ed, 2026-11-29: the band behind the title has a hard edge, not a fade, and
+// holds every letter (descenders included) with room to spare.
+test('the band behind the title is solid with a hard edge, and holds every letter', async ({ page }) => {
+  await openPage(page);
+  const band = await page.evaluate(() => {
+    const b = document.querySelector('.collage-title');
+    const s = getComputedStyle(b);
+    const r = b.getBoundingClientRect();
+    const h1 = document.querySelector('#collage h1');
+    const range = document.createRange(); range.selectNodeContents(h1);
+    const glyphs = Array.from(range.getClientRects());
+    const mark = document.querySelector('#collage .collage-mark').getBoundingClientRect();
+    return { image: s.backgroundImage, color: s.backgroundColor, top: r.top, bottom: r.bottom, right: r.right, textBottom: Math.max(...glyphs.map((g) => g.bottom), mark.bottom), textRight: Math.max(...glyphs.map((g) => g.right)) };
+  });
+  expect(band.image).toBe('none'); // no gradient, so no fade
+  expect(band.color).toMatch(/^rgba?\(23, 33, 43/);
+  expect(band.bottom - band.textBottom, 'clear space below the lowest letter').toBeGreaterThanOrEqual(8);
+  expect(band.right).toBeGreaterThanOrEqual(band.textRight);
 });

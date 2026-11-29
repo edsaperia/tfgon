@@ -143,13 +143,14 @@ h3 { font-size: 1.15rem; margin: 1.6em 0 0.5em; }
   .photo-tyne    { object-position: 50% 0%; } /* the people sit low, clear of the title at the top */
 }
 
-/* The title band: the mark and title at the top left of the lead photo, over a
-   dark gradient from the top, so the title reads on every crop
-   (tests/collage.spec.js measures the worst case). Plain white (Ed, 2026-11-29). */
+/* The title band: the mark and title at the top left of the lead photo, on a
+   solid dark band with a hard bottom edge that holds every letter (Ed,
+   2026-11-29). Plain white (Ed, 2026-11-29). tests/collage.spec.js measures
+   the contrast and checks the band holds the letters. */
 .collage-title {
   position: absolute; left: 0; right: 0; top: 0;
-  padding: 1.3rem 1rem 2.5rem max(16px, calc((100vw - var(--wrap)) / 2 + 16px));
-  background: linear-gradient(rgba(23, 33, 43, 0.95) 0%, rgba(23, 33, 43, 0.9) 70%, rgba(23, 33, 43, 0) 100%);
+  padding: 1.1rem 1rem 1.1rem max(16px, calc((100vw - var(--wrap)) / 2 + 16px));
+  background: rgba(23, 33, 43, 0.92);
 }
 .collage-title-inner { display: flex; align-items: center; gap: clamp(0.75rem, 1.5vw, 1.25rem); }
 .collage-mark { flex: none; width: clamp(44px, 5.2vw, 80px); height: auto; } /* the facets only: no tile, no box */
@@ -157,7 +158,7 @@ h3 { font-size: 1.15rem; margin: 1.6em 0 0.5em; }
 .title-line { display: block; }
 .title-word { color: #fff; }
 @media (max-width: 40rem) {
-  .collage-title { padding: 0.8rem 16px 1.5rem; }
+  .collage-title { padding: 0.75rem 16px 0.85rem; }
   .title { font-size: clamp(1.5rem, 7.4vw, 2.2rem); }
 }
 
