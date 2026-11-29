@@ -79,14 +79,14 @@ test('the only folds are Past Events, the directory entries and the past communi
 });
 
 // Ed, 2026-11-29: the two folds (Past Events; the past communities) are
-// compact buttons that hug their label, with the chevron on the left, a count
+// buttons as wide as the boxes in their list, with the chevron on the left, a count
 // from the data, no rule above, each under the list it belongs to.
 const MORE = [
   { name: 'Past Events', section: '#past-events', list: '#events-past', count: 4, under: '#events-upcoming' },
   { name: 'Communities that helped build the network', section: '.past', list: '#past-list', count: 7, under: '#community-list' },
 ];
 for (const fold of MORE) {
-  test(`the "${fold.name}" fold hugs its label, chevron on the left, with its count`, async ({ page }) => {
+  test(`the "${fold.name}" fold is as wide as its list, chevron on the left, with its count`, async ({ page }) => {
     await page.clock.setFixedTime(new Date('2026-11-29T12:00:00'));
     await openPage(page);
     const toggle = page.locator(`${fold.section} .fold-toggle`);
@@ -105,7 +105,9 @@ for (const fold of MORE) {
     const [chevron, label, count] = geo.parts;
     expect(chevron.right, 'the chevron is left of the words').toBeLessThanOrEqual(label.left);
     expect(label.right).toBeLessThanOrEqual(count.left + 1);
-    expect(geo.button.width, 'no wider than its contents').toBeLessThanOrEqual(chevron.width + label.width + count.width + 2 * geo.gap + geo.padding + 2);
+    // Ed, 2026-11-29: the same width as the boxes in its list (was: no wider than its contents).
+    const box = await page.locator(`${fold.under} > li`).first().boundingBox();
+    expect(Math.abs(geo.button.width - box.width), 'as wide as the boxes in its list').toBeLessThanOrEqual(1);
     expect(geo.ruleAbove).toBe('none');
     expect(['none', 'normal']).toContain(geo.afterContent); // no + at the far right
     // under the list it belongs to, aligned with that list's left edge

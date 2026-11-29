@@ -202,12 +202,12 @@ main { padding-top: 1.5rem; padding-bottom: 3rem; }
 
 .fold-body { padding-bottom: 2rem; }
 
-/* "More of this list" folds (Past Events; the past communities): a compact
-   button that hugs its label, chevron on the left, in the rows' own style,
+/* "More of this list" folds (Past Events; the past communities): a button as
+   wide as the list's boxes, chevron on the left, in the rows' own style,
    directly under the list it belongs to (Ed, 2026-11-29). */
 .fold-heading:has(> .fold-more) { font-size: 1.05rem; }
 .fold-toggle.fold-more {
-  display: inline-flex; width: auto; justify-content: flex-start; gap: 0.4rem;
+  display: flex; width: 100%; box-sizing: border-box; justify-content: flex-start; gap: 0.4rem; /* as wide as the list's boxes (Ed, 2026-11-29) */
   padding: 0.6rem 1rem 0.6rem var(--box-x); background: var(--raised); border-radius: var(--radius); font-weight: 700;
 }
 .fold-toggle.fold-more::after { content: none; }
