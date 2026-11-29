@@ -145,7 +145,7 @@ h3 { font-size: 1.15rem; margin: 1.6em 0 0.5em; }
   background: linear-gradient(to top, rgba(23, 33, 43, 0.95) 0%, rgba(23, 33, 43, 0.9) 70%, rgba(23, 33, 43, 0) 100%);
 }
 .collage-title-inner { display: flex; align-items: center; gap: clamp(0.75rem, 1.5vw, 1.25rem); }
-.collage-mark { flex: none; width: clamp(48px, 5.6vw, 88px); height: auto; border-radius: 8px; box-shadow: 0 0 0 1px var(--line); }
+.collage-mark { flex: none; width: clamp(44px, 5.2vw, 80px); height: auto; } /* the facets only: no tile, no box */
 .title { margin: 0; font-size: clamp(1.5rem, 3.2vw, 3.4rem); font-weight: 700; line-height: 1.04; letter-spacing: -0.01em; }
 .title-line { display: block; }
 @media (max-width: 40rem) {

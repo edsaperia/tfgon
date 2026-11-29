@@ -47,7 +47,7 @@ test('the title is real text over the collage, beside the mark', async ({ page }
   const title = page.locator('#collage h1');
   await expect(title).toHaveText(TITLE);
   await expect(title).toBeVisible();
-  await expect(page.locator('#collage img[src="img/mark.svg"]')).toBeVisible();
+  await expect(page.locator('#collage img[src="img/mark-plain.svg"]')).toBeVisible();
   expect(await title.evaluate((n) => getComputedStyle(n).fontWeight)).toBe('700');
 });
 
@@ -128,3 +128,15 @@ for (const style of ['white', 'neon', 'glow']) {
     expect(worst).toBeGreaterThanOrEqual(style === 'neon' ? 3 : 4.5);
   });
 }
+
+// Ed, 2026-11-29: the mark beside the title is not in a box, and its
+// background is transparent (the facets only, no ink tile).
+test('the mark beside the title has no box and a transparent background', async ({ page, request }) => {
+  await openPage(page);
+  const mark = page.locator('#collage .collage-mark');
+  const style = await mark.evaluate((m) => { const s = getComputedStyle(m); return [s.boxShadow, s.borderTopStyle, s.backgroundColor]; });
+  expect(style).toEqual(['none', 'none', 'rgba(0, 0, 0, 0)']);
+  const svg = await (await request.get(await mark.evaluate((m) => m.src))).text();
+  expect(svg).not.toMatch(/<rect\b/);
+  expect((svg.match(/<polygon\b/g) || []).length).toBeGreaterThan(20);
+});

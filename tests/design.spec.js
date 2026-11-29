@@ -75,7 +75,8 @@ test('each browser-tab icon the page links to exists and loads', async ({ page, 
 // title over the opening collage.
 test('the mark is beside the title over the collage, and the placeholder is gone', async ({ page }) => {
   await openPage(page);
-  await expect(page.locator('#collage img.collage-mark')).toHaveAttribute('src', 'img/mark.svg');
+  // Ed, 2026-11-29: the mark beside the title has no box and a transparent background.
+  await expect(page.locator('#collage img.collage-mark')).toHaveAttribute('src', 'img/mark-plain.svg');
   await expect(page.locator('#collage h1')).toHaveText(/Tech for Good\s*Organisers Network/);
   await expect(page.getByText('logo', { exact: true })).toHaveCount(0);
 });
