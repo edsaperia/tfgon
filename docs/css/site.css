@@ -112,29 +112,35 @@ h3 { font-size: 1.15rem; margin: 1.6em 0 0.5em; }
 
 .collage { position: relative; width: 100%; margin: 0; background: var(--sunken); }
 /* Desktop: a 4 x 3 mosaic. The Tyne Bridge photo leads (2 x 2, top left), with
-   the title over its lower part; the other six fill around it. */
+   the title over its upper part. The studio and library photos, both wide, sit
+   to its right, one above the other; the four others share the bottom row. */
 .collage-grid {
   display: grid; gap: 3px;
-  grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: 0.9fr 1.25fr 0.85fr; /* the middle row about 1.9:1 across two columns, so the library group shows head to foot */
   height: clamp(30rem, 90vh, 62vw);
 }
 .collage-lead { position: relative; grid-column: 1 / span 2; grid-row: 1 / span 2; min-width: 0; min-height: 0; overflow: hidden; }
 .collage-photo { display: block; width: 100%; height: 100%; object-fit: cover; min-width: 0; min-height: 0; }
 .photo-tyne           { object-position: 50% 52%; }
-.photo-studio         { grid-column: 3 / span 2; grid-row: 1; object-position: 50% 42%; }
-.photo-library        { grid-column: 3; grid-row: 2 / span 2; object-position: 50% 44%; }
-.photo-street         { grid-column: 4; grid-row: 2; object-position: 42% 48%; }
+.photo-studio         { grid-column: 3 / span 2; grid-row: 1; object-position: 50% 28%; }
+.photo-library        { grid-column: 3 / span 2; grid-row: 2; object-position: 50% 50%; }
 .photo-dinner         { grid-column: 1; grid-row: 3; object-position: 40% 58%; }
 .photo-table          { grid-column: 2; grid-row: 3; object-position: 42% 64%; }
+.photo-street         { grid-column: 3; grid-row: 3; object-position: 42% 48%; }
 .photo-thirdsectorlab { grid-column: 4; grid-row: 3; object-position: 42% 48%; }
 @media (max-width: 40rem) {
-  /* A phone: all seven, the Tyne Bridge photo full width on top with the title,
-     then the six others two by two. */
-  .collage-grid { grid-template-columns: 1fr 1fr; grid-template-rows: 64vw repeat(3, 40vw); height: auto; }
+  /* A phone: the Tyne Bridge photo full width with the title, then the studio
+     group full width, the four others two by two, and the library row full width. */
+  .collage-grid { grid-template-columns: 1fr 1fr; grid-template-rows: 64vw 62vw 40vw 40vw 53vw; height: auto; }
   .collage-lead { grid-column: 1 / span 2; grid-row: 1; }
-  .photo-studio, .photo-library, .photo-street, .photo-dinner, .photo-table, .photo-thirdsectorlab { grid-column: auto; grid-row: auto; }
+  .photo-studio  { grid-column: 1 / span 2; grid-row: 2; object-position: 50% 50%; }
+  .photo-dinner  { grid-column: 1; grid-row: 3; }
+  .photo-table   { grid-column: 2; grid-row: 3; }
+  .photo-street  { grid-column: 1; grid-row: 4; }
+  .photo-thirdsectorlab { grid-column: 2; grid-row: 4; }
+  .photo-library { grid-column: 1 / span 2; grid-row: 5; object-position: 50% 50%; }
   .photo-tyne    { object-position: 50% 0%; } /* the people sit low, clear of the title at the top */
-  .photo-library { object-position: 50% 40%; }
 }
 
 /* The title band: the mark and title at the top left of the lead photo, over a
