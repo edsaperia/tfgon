@@ -127,7 +127,7 @@ h3 { font-size: 1.15rem; margin: 1.6em 0 0.5em; }
 }
 .collage-lead { position: relative; grid-column: 1 / span 2; grid-row: 1 / span 2; min-width: 0; min-height: 0; overflow: hidden; }
 .collage-photo { display: block; width: 100%; height: 100%; object-fit: cover; min-width: 0; min-height: 0; }
-.photo-tyne           { object-position: 50% 52%; }
+.photo-tyne           { object-position: 50% 52%; transform: scale(1.2); transform-origin: 58% 70%; } /* zoomed into the group (Ed, 48 a) */
 .photo-studio         { grid-column: 3 / span 2; grid-row: 1; object-position: 50% 28%; }
 .photo-library        { grid-column: 3 / span 2; grid-row: 2; object-position: 50% 50%; }
 .photo-dinner         { grid-column: 1; grid-row: 3; object-position: 40% 58%; }
