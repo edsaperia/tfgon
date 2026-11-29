@@ -293,6 +293,7 @@ main { padding-top: 1.5rem; padding-bottom: 3rem; }
 .community .fold-toggle { padding: 0.7rem 0.9rem; justify-content: flex-start; }
 .community .fold-toggle::after { width: 1.3rem; height: 1.3rem; margin-left: auto; }
 .community-dot { flex: none; width: 14px; height: 14px; border-radius: 50%; background: var(--circle); box-shadow: 0 0 0 2px var(--circle-edge); }
+.community-dot-none { visibility: hidden; } /* online: no circle on the map, so none here */
 .community-dot-emerging { background: transparent; border: 3px dashed var(--circle); }
 .community-tag { font-size: 0.8rem; font-weight: 700; padding: 0.05em 0.5em; border: 1px solid var(--green); color: var(--green); border-radius: 999px; white-space: nowrap; }
 .community .fold-body { padding: 0 0.9rem 0.9rem; }

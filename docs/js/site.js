@@ -195,7 +195,7 @@
     var bodyId = 'community-' + community.id + '-body';
     var emerging = community.status === 'emerging';
     var toggle = el('button', { type: 'button', className: 'fold-toggle', 'aria-expanded': 'false', 'aria-controls': bodyId }, [
-      el('span', { className: 'community-dot' + (emerging ? ' community-dot-emerging' : ''), 'aria-hidden': 'true' }),
+      el('span', { className: 'community-dot' + (emerging ? ' community-dot-emerging' : '') + (community.pin && community.pin.online ? ' community-dot-none' : ''), 'aria-hidden': 'true' }),
       el('span', { className: 'community-name', text: community.name }),
       emerging ? el('span', { className: 'community-tag', text: 'Emerging' }) : null
     ]);
