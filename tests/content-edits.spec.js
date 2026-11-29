@@ -64,3 +64,40 @@ test('the links box takes two links on two lines and sends both', async ({ page 
   await expect(page.locator('#apply-status')).toContainText('Thank you. Your application has been sent.');
   expect(sent).toEqual({ name: 'Sam Example', email: 'sam@example.org', eventLinks: ['https://example.org/one', 'https://example.org/two'] });
 });
+
+// Ed, 2026-11-29: the statement is the page's one big moment: large, centred,
+// a short measure, room above and below, the network's name in bold, and a
+// four-colour bar above it.
+test('the statement of purpose is large, centred, short in measure, with room around it', async ({ page }) => {
+  await openPage(page);
+  const geo = await page.evaluate(() => {
+    const q = document.querySelector('#intro blockquote');
+    const p = q.querySelector('p');
+    const ps = getComputedStyle(p);
+    const zero = document.createElement('span'); zero.textContent = '0'; zero.style.font = ps.font; document.body.appendChild(zero);
+    const ch = zero.getBoundingClientRect().width; zero.remove();
+    const r = p.getBoundingClientRect(); const main = document.querySelector('main').getBoundingClientRect();
+    const collage = document.getElementById('collage').getBoundingClientRect();
+    const events = document.getElementById('events').getBoundingClientRect();
+    const bar = getComputedStyle(q, '::before');
+    return {
+      size: parseFloat(ps.fontSize), body: parseFloat(getComputedStyle(document.body).fontSize), weight: ps.fontWeight,
+      align: ps.textAlign, width: r.width, ch, leftGap: r.left - main.left, rightGap: main.right - r.right,
+      above: r.top - collage.bottom, below: events.top - r.bottom,
+      strong: (p.querySelector('strong') || {}).textContent,
+      bar: { content: bar.content, width: parseFloat(bar.width), height: parseFloat(bar.height), image: bar.backgroundImage },
+    };
+  });
+  expect(geo.align).toBe('center');
+  expect(Math.abs(geo.leftGap - geo.rightGap), 'centred in the page').toBeLessThan(2);
+  expect(geo.strong).toBe('Tech for Good Organisers Network UK');
+  expect(geo.weight).toBe('400');
+  expect(geo.bar.content).not.toBe('none');
+  for (const c of ['rgb(255, 46, 136)', 'rgb(255, 228, 31)', 'rgb(34, 242, 160)', 'rgb(30, 190, 255)']) expect(geo.bar.image).toContain(c);
+  if (page.viewportSize().width >= 900) {
+    expect(geo.size / geo.body).toBeGreaterThanOrEqual(1.5);
+    expect(geo.width / geo.ch, 'about 32 characters at most').toBeLessThanOrEqual(32);
+    expect(geo.above).toBeGreaterThanOrEqual(80);
+    expect(geo.below).toBeGreaterThanOrEqual(80);
+  }
+});

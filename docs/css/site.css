@@ -216,11 +216,19 @@ main { padding-top: 1.5rem; padding-bottom: 3rem; }
 .past-events > .fold-body, .past > .fold-body { padding: 0.75rem 0 0; }
 @media (prefers-reduced-motion: reduce) { .fold-chevron { transition: none; } }
 
-/* Intro: the statement of purpose, plain, directly under the collage --- */
 
-.intro { padding: 0.25rem 0 1.75rem; border-bottom: 1px solid var(--line); }
-.purpose { margin: 0; max-width: 52rem; font-size: clamp(1.2rem, 2.2vw, 1.5rem); line-height: 1.45; font-weight: 700; }
+/* The statement of purpose: the page's one big moment, like a pull quote
+   (Ed, 2026-11-29). Large, centred, a short measure, room above and below,
+   and a short four-colour bar above it echoing the mark's facets. */
+.intro { padding: 4.5rem 0 5.5rem; border-bottom: 1px solid var(--line); }
+.purpose { margin: 0 auto; max-width: 28ch; font-size: clamp(1.5rem, 1rem + 2.2vw, 2.4rem); line-height: 1.3; font-weight: 400; text-align: center; }
 .purpose p { margin: 0; }
+.purpose strong { font-weight: 700; }
+.purpose::before {
+  content: ""; display: block; width: 64px; height: 4px; margin: 0 auto 1.6rem; border-radius: 2px;
+  background: linear-gradient(90deg, var(--pink) 0 25%, var(--yellow) 25% 50%, var(--green) 50% 75%, var(--blue) 75% 100%);
+}
+@media (max-width: 40rem) { .intro { padding: 2.25rem 0 3.5rem; } }
 
 /* Events ---------------------------------------------------------------- */
 
