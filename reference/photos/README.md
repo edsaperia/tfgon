@@ -5,3 +5,8 @@ Ed sent these for the website. They are not from the old site.
 - `members-dinner.png`: about ten members round a long table at a dinner, raising drinks, with neon signs and posters on the walls.
 
 Photos of the old site's members are in `../old-site/photos/`.
+
+## Added 2026-11-29 ("found more old photos", Ed)
+- `members-library-gates.jpg`: about twelve members standing in front of tall decorative iron gates outside a stone library building (it looks like Manchester Central Library).
+- `members-studio-group.jpg`: a large group of about thirty, sitting and standing on sofas and a rug, all pointing at each other, under a "4th Floor Studio" sign.
+- `thirdsectorlab-event.jpg`: an audience on tiered seating at an event, with a ThirdSectorLab banner (Tech for Good Scotland's organiser).
