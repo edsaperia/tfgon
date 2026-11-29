@@ -173,9 +173,7 @@ main { padding-top: 1.5rem; padding-bottom: 3rem; }
 .section { border-bottom: 1px solid var(--line); padding-bottom: 2rem; }
 .section-heading { margin: 0; padding: 1.1rem 0; font-size: 1.6rem; display: flex; align-items: center; gap: 1rem; }
 .section-heading::before { content: ""; flex: none; width: 0.9rem; height: 0.9rem; border-radius: 3px; background: var(--accent); }
-.past-events { margin-top: 1rem; border-top: 1px solid var(--line); }
-.past-events .fold-heading { font-size: 1.25rem; }
-.past-events .fold-body { padding-bottom: 0; }
+.past-events { margin-top: 0.75rem; }
 .fold-heading { margin: 0; font-size: 1.6rem; }
 .fold-toggle {
   all: inherit; /* keep the heading's font */
@@ -199,6 +197,25 @@ main { padding-top: 1.5rem; padding-bottom: 3rem; }
 
 .fold-body { padding-bottom: 2rem; }
 
+/* "More of this list" folds (Past Events; the past communities): a compact
+   button that hugs its label, chevron on the left, in the rows' own style,
+   directly under the list it belongs to (Ed, 2026-11-29). */
+.fold-heading:has(> .fold-more) { font-size: 1.05rem; }
+.fold-toggle.fold-more {
+  display: inline-flex; width: auto; justify-content: flex-start; gap: 0.6rem;
+  padding: 0.6rem 1rem; background: var(--raised); border-radius: var(--radius); font-weight: 700;
+}
+.fold-toggle.fold-more::after { content: none; }
+.fold-chevron {
+  flex: none; width: 0.45rem; height: 0.45rem; margin: 0 0.1rem;
+  border-right: 2px solid currentColor; border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg); transition: transform 0.15s;
+}
+.fold-more[aria-expanded="true"] .fold-chevron { transform: rotate(45deg) translate(-2px, -2px); }
+.fold-count { color: var(--text-soft); font-weight: 400; }
+.past-events > .fold-body, .past > .fold-body { padding: 0.75rem 0 0; }
+@media (prefers-reduced-motion: reduce) { .fold-chevron { transition: none; } }
+
 /* Intro: the statement of purpose, plain, directly under the collage --- */
 
 .intro { padding: 0.25rem 0 1.75rem; border-bottom: 1px solid var(--line); }
@@ -213,12 +230,12 @@ main { padding-top: 1.5rem; padding-bottom: 3rem; }
 .event-upcoming .event-date { color: var(--yellow); }
 .event-date { font-weight: 700; }
 .event-title { margin: 0; font-size: 1.05rem; }
-.event-list-past .event { background: transparent; border: 1px solid var(--line); }
 @media (max-width: 30rem) { .event { grid-template-columns: 1fr; } }
 
 /* Join ------------------------------------------------------------------ */
 
-.apply { margin-top: 1rem; padding: 1.25rem 1.5rem 1.5rem; background: var(--raised); border-top: 6px solid var(--green); border-radius: var(--radius); max-width: 40rem; }
+.apply { margin: 1rem auto 0; max-width: 40rem; } /* no panel: the fields sit on the page, centred (Ed, 2026-11-29) */
+#join .section-body > p { max-width: 40rem; margin-inline: auto; } /* the intro line shares the form's centred column */
 .apply h3 { margin-top: 0; }
 .field { margin: 0 0 1.25rem; padding: 0; border: 0; min-width: 0; }
 .field label, .field legend { display: block; font-weight: 700; padding: 0; }
@@ -294,8 +311,7 @@ main { padding-top: 1.5rem; padding-bottom: 3rem; }
 .entry-facts dt { font-weight: 700; }
 .entry-facts dd { margin: 0; overflow-wrap: anywhere; }
 
-.past { margin-top: 2rem; border-top: 1px solid var(--line); }
-.past .fold-heading { font-size: 1.25rem; }
+.past { margin-top: 0.75rem; }
 .past-item { padding: 0.8rem 1rem; background: var(--raised); border-radius: var(--radius); }
 .past-item h4 { margin: 0; font-size: 1.05rem; }
 .past-item p { margin: 0.2rem 0 0; }

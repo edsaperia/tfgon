@@ -50,7 +50,7 @@
       <h2 class="section-heading" id="events-heading">Upcoming Events</h2>
       <ul class="event-list" id="events-upcoming"><li class="loading">Loading events…</li></ul>
       <section class="past-events" id="past-events" aria-labelledby="past-events-heading">
-        <h3 class="fold-heading" id="past-events-heading"><button type="button" class="fold-toggle" aria-expanded="false" aria-controls="past-events-body">Past Events</button></h3>
+        <h3 class="fold-heading" id="past-events-heading"><button type="button" class="fold-toggle fold-more" aria-expanded="false" aria-controls="past-events-body"><span class="fold-chevron" aria-hidden="true"></span><span class="fold-label">Past Events</span> <span class="fold-count" id="past-events-count"></span></button></h3>
         <div class="fold-body" id="past-events-body">
           <ul class="event-list event-list-past" id="events-past"></ul>
         </div>
@@ -99,16 +99,16 @@
           </div>
           <div class="directory-list">
             <ul class="community-list" id="community-list"><li class="loading">Loading the directory…</li></ul>
+            <section class="past" aria-labelledby="past-heading">
+              <h3 class="fold-heading" id="past-heading"><button type="button" class="fold-toggle fold-more" aria-expanded="false" aria-controls="past-body"><span class="fold-chevron" aria-hidden="true"></span><span class="fold-label">Communities that helped build the network</span> <span class="fold-count" id="past-count"></span></button></h3>
+              <div class="fold-body" id="past-body">
+                <ul class="past-list" id="past-list"></ul>
+              </div>
+            </section>
           </div>
           <svg class="leader-lines" id="leader-lines" aria-hidden="true" focusable="false"></svg>
         </div>
 
-        <section class="past" aria-labelledby="past-heading">
-          <h3 class="fold-heading" id="past-heading"><button type="button" class="fold-toggle" aria-expanded="false" aria-controls="past-body">Communities that helped build the network</button></h3>
-          <div class="fold-body" id="past-body">
-            <ul class="past-list" id="past-list"></ul>
-          </div>
-        </section>
       </div>
     </section>
 

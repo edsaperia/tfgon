@@ -169,6 +169,7 @@
       ? upcoming.map(function (e) { return eventItem(e, true); })
       : [el('li', { className: 'tbc', text: 'No meetings are planned yet.' })]);
     pastList.replaceChildren.apply(pastList, past.map(function (e) { return eventItem(e, false); }));
+    document.getElementById('past-events-count').textContent = '(' + past.length + ')';
   }
 
   // --- Directory -----------------------------------------------------------
@@ -274,6 +275,7 @@
 
     var pastList = document.getElementById('past-list');
     pastList.replaceChildren.apply(pastList, past.map(pastItem));
+    document.getElementById('past-count').textContent = '(' + past.length + ')';
     document.querySelector('.past').hidden = !past.length;
 
     setUpLeaderLines();
