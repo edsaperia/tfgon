@@ -1,18 +1,18 @@
 const { test, expect } = require('@playwright/test');
 const { openPage } = require('./helpers');
 
-// Written by hand: the four sections, in order, and the one open at the start.
+// Written by hand: the three folding sections, in order. The intro no longer
+// folds (Ed removed its heading, 2026-11-29); content-edits.spec.js tests it.
 const SECTIONS = [
-  { id: 'intro', heading: 'About the network', openAtStart: true },
   { id: 'events', heading: 'TFGON events', openAtStart: false },
   { id: 'join', heading: 'Join the network', openAtStart: false },
   { id: 'directory', heading: 'Directory', openAtStart: false },
 ];
 
-test('the four sections are on the page, in order', async ({ page }) => {
+test('the intro and the three folding sections are on the page, in order', async ({ page }) => {
   await openPage(page);
-  const ids = await page.locator('main > section.fold').evaluateAll((s) => s.map((n) => n.id));
-  expect(ids).toEqual(SECTIONS.map((s) => s.id));
+  const ids = await page.locator('main > section').evaluateAll((s) => s.map((n) => n.id));
+  expect(ids).toEqual(['intro', ...SECTIONS.map((s) => s.id)]);
 });
 
 for (const section of SECTIONS) {
@@ -43,14 +43,17 @@ for (const section of SECTIONS) {
 }
 
 test('a link within the page opens a closed section', async ({ page }) => {
+  // The intro's "Find out how to join" link is gone (Ed removed it); the
+  // header's Join link does the same job.
   await openPage(page);
+  const join = page.locator('.site-nav').getByRole('link', { name: 'Join', exact: true });
   await expect(page.locator('#join-body')).toBeHidden();
-  await page.locator('#intro-body').getByRole('link', { name: 'Find out how to join' }).click();
+  await join.click();
   await expect(page.locator('#join-body')).toBeVisible();
 
   // Closing it and following the same link again (no hash change) opens it again.
   await page.getByRole('button', { name: 'Join the network', exact: true }).click();
   await expect(page.locator('#join-body')).toBeHidden();
-  await page.locator('#intro-body').getByRole('link', { name: 'Find out how to join' }).click();
+  await join.click();
   await expect(page.locator('#join-body')).toBeVisible();
 });

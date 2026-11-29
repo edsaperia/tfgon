@@ -1,12 +1,13 @@
 const { test, expect } = require('@playwright/test');
 const { openPage } = require('./helpers');
 
-const FALLBACK = '[FALLBACK EMAIL — Ed to supply]';
+const FALLBACK = 'ed@newspeak.house'; // Ed's choice (2026-11-29); was a placeholder
+const LINKS = 'Links to tech-for-good events you’ve organised';
 
 async function fillValid(page) {
   await page.getByLabel('Your name').fill('Sam Example');
   await page.getByLabel('Email address').fill('sam@example.org');
-  await page.getByLabel('Event link 1').fill('https://example.org/my-meetup');
+  await page.getByLabel(LINKS).fill('https://example.org/my-meetup');
 }
 
 // Serve a copy of config.js with an endpoint set, as the next build will.
@@ -19,11 +20,12 @@ async function setEndpoint(page, endpoint) {
 
 test('the form has the three fields and a hidden trap field, and no location field', async ({ page }) => {
   await openPage(page, '/#join');
-  const names = await page.locator('#apply-form input').evaluateAll((i) => i.map((n) => n.name));
-  expect([...new Set(names)].sort()).toEqual(['email', 'eventLinks', 'name', 'website']);
+  const names = await page.locator('#apply-form input, #apply-form textarea').evaluateAll((i) => i.map((n) => n.name));
+  expect(names.sort()).toEqual(['email', 'eventLinks', 'name', 'website']);
   await expect(page.locator('#apply-website')).not.toBeInViewport();
-  await page.getByRole('button', { name: 'Add another link' }).click();
-  await expect(page.getByLabel('Event link 2')).toBeFocused();
+  // "Add another link" is gone (Ed removed it): one box takes a link per line.
+  await expect(page.getByRole('button', { name: 'Add another link' })).toHaveCount(0);
+  await expect(page.getByLabel(LINKS)).toHaveJSProperty('tagName', 'TEXTAREA');
 });
 
 test('with no endpoint set, the form says it has not sent and shows the fallback address', async ({ page }) => {
@@ -71,8 +73,7 @@ test('when sending works, the form posts the application as JSON and says thank 
   });
   await openPage(page, '/#join');
   await fillValid(page);
-  await page.getByRole('button', { name: 'Add another link' }).click();
-  await page.getByLabel('Event link 2').fill('https://example.org/second');
+  await page.getByLabel(LINKS).fill('https://example.org/my-meetup\nhttps://example.org/second');
   await page.getByRole('button', { name: 'Send application' }).click();
   await expect(page.locator('#apply-status')).toContainText('Thank you. Your application has been sent.');
   expect(sent).toEqual({

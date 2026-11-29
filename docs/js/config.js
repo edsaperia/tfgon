@@ -5,6 +5,6 @@ window.TFGON_CONFIG = {
   // applicant so and shows the fallback address below.
   applicationEndpoint: '',
 
-  // Shown when the form cannot send. Ed to supply the real address.
-  fallbackEmail: '[FALLBACK EMAIL — Ed to supply]'
+  // Shown when the form cannot send (Ed's choice, public; 2026-11-29).
+  fallbackEmail: 'ed@newspeak.house'
 };

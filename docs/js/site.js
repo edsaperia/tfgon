@@ -5,7 +5,7 @@
   'use strict';
 
   var config = window.TFGON_CONFIG || {};
-  var OPEN_AT_START = ['intro-body'];
+  var OPEN_AT_START = []; // every folding section starts folded; the intro does not fold
 
   // --- Small helpers -------------------------------------------------------
 
@@ -101,13 +101,11 @@
 
   // --- Events --------------------------------------------------------------
 
-  var DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
   var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-  // British style, with no commas: "Wednesday 3 March 2027".
-  var dayFormat = { format: function (d) { return DAYS[d.getUTCDay()] + ' ' + d.getUTCDate() + ' ' + MONTHS[d.getUTCMonth()] + ' ' + d.getUTCFullYear(); } };
-  var dayMonthFormat = { format: function (d) { return d.getUTCDate() + ' ' + MONTHS[d.getUTCMonth()]; } };
 
   function parseDay(iso) { return new Date(iso + 'T00:00:00Z'); }
+  // British style, no weekday: "3 March 2027".
+  function dayText(d) { return d.getUTCDate() + ' ' + MONTHS[d.getUTCMonth()] + ' ' + d.getUTCFullYear(); }
 
   function todayIso() {
     var now = new Date();
@@ -115,40 +113,54 @@
     return now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate());
   }
 
-  function eventDate(event) {
-    if (!event.start) return event.year ? event.year + ', dates to be confirmed' : 'Dates to be confirmed';
-    var start = parseDay(event.start);
-    if (!event.end || event.end === event.start) return dayFormat.format(start);
-    var end = parseDay(event.end);
-    var sameMonth = start.getUTCMonth() === end.getUTCMonth() && start.getUTCFullYear() === end.getUTCFullYear();
-    if (sameMonth) return start.getUTCDate() + '–' + dayMonthFormat.format(end) + ' ' + end.getUTCFullYear();
-    return dayMonthFormat.format(start) + ' – ' + dayMonthFormat.format(end) + ' ' + end.getUTCFullYear();
+  // A quarter-only date, "2027-Q2", spans its quarter: 1 April to 30 June 2027.
+  function quarterSpan(q) {
+    var m = /^(\d{4})-Q([1-4])$/.exec(q || '');
+    if (!m) return null;
+    var year = Number(m[1]), n = Number(m[2]);
+    var pad = function (v) { return String(v).padStart(2, '0'); };
+    var lastDay = new Date(Date.UTC(year, n * 3, 0)).getUTCDate();
+    return { year: year, n: n, first: year + '-' + pad(n * 3 - 2) + '-01', last: year + '-' + pad(n * 3) + '-' + pad(lastDay) };
   }
 
+  function firstDay(event) { var q = quarterSpan(event.quarter); return event.start || (q && q.first) || ''; }
+  function lastDay(event) { var q = quarterSpan(event.quarter); return event.end || event.start || (q && q.last) || ''; }
+
+  function eventDate(event) {
+    var q = quarterSpan(event.quarter);
+    if (!event.start) return q ? 'Q' + q.n + ' ' + q.year : 'Date to be confirmed';
+    var start = parseDay(event.start);
+    if (!event.end || event.end === event.start) return dayText(start);
+    var end = parseDay(event.end);
+    if (start.getUTCMonth() === end.getUTCMonth() && start.getUTCFullYear() === end.getUTCFullYear()) {
+      return start.getUTCDate() + '–' + dayText(end);
+    }
+    return start.getUTCDate() + ' ' + MONTHS[start.getUTCMonth()] + ' – ' + dayText(end);
+  }
+
+  // Only the date and the name (Ed, 2026-11-29).
   function eventItem(event, upcoming) {
-    var meta = [event.format, event.place, event.time].filter(Boolean).join(' · ');
     var date = event.start
       ? el('time', { className: 'event-date', datetime: event.start, text: eventDate(event) })
       : el('span', { className: 'event-date', text: eventDate(event) });
     return el('li', { className: 'event' + (upcoming ? ' event-upcoming' : '') }, [
       date,
-      el('div', {}, [
-        el('h4', { className: 'event-title', text: event.title }),
-        meta ? el('p', { className: 'event-meta', text: meta }) : null,
-        event.note ? el('p', { className: 'event-note', text: event.note }) : null
-      ])
+      el('h4', { className: 'event-title', text: event.name })
     ]);
   }
 
   function renderEvents(events) {
     var today = todayIso();
-    var upcoming = events.filter(function (e) { return !e.start || (e.end || e.start) >= today; });
+    var upcoming = events.filter(function (e) { return !lastDay(e) || lastDay(e) >= today; });
     var past = events.filter(function (e) { return upcoming.indexOf(e) === -1; });
-    upcoming.sort(function (a, b) {
-      if (!a.start || !b.start) return a.start ? -1 : b.start ? 1 : 0;
-      return a.start < b.start ? -1 : 1;
-    });
-    past.sort(function (a, b) { return a.start < b.start ? 1 : -1; });
+    // Newest first in both lists, as Ed listed them; undated meetings first of all.
+    var newestFirst = function (a, b) {
+      var x = firstDay(a), y = firstDay(b);
+      if (!x || !y) return x ? 1 : y ? -1 : 0;
+      return x < y ? 1 : x > y ? -1 : 0;
+    };
+    upcoming.sort(newestFirst);
+    past.sort(newestFirst);
 
     var upcomingList = document.getElementById('events-upcoming');
     var pastList = document.getElementById('events-past');
@@ -160,25 +172,9 @@
 
   // --- Directory -----------------------------------------------------------
 
-  function words(n) {
-    return ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'][n] || String(n);
-  }
-
   function listJoin(items) {
     if (items.length < 2) return items.join('');
     return items.slice(0, -1).join(', ') + ' and ' + items[items.length - 1];
-  }
-
-  function renderGlance(members, emerging) {
-    var regions = [];
-    members.forEach(function (c) { if (regions.indexOf(c.region) === -1) regions.push(c.region); });
-    var text = words(members.length) + ' member communities, in ' + listJoin(regions) + '.';
-    text = text.charAt(0).toUpperCase() + text.slice(1);
-    if (emerging.length) {
-      text += ' New groups are emerging in ' + listJoin(emerging.map(function (c) { return c.region; })) + '.';
-    }
-    var target = document.querySelector('#glance-communities .glance-text');
-    target.replaceChildren(text + ' ', el('a', { href: '#directory', text: 'See the directory' }), '.');
   }
 
   function organiserNode(person) {
@@ -201,7 +197,6 @@
       ['Region', document.createTextNode(community.region)],
       community.runBy ? ['Run by', document.createTextNode(community.runBy)] : null,
       ['Website', community.website ? link(community.website) : tbc()],
-      ['Events', community.events ? link(community.events) : tbc()],
       ['Organisers', community.organisers.length
         ? el('ul', { className: 'organisers' }, community.organisers.map(organiserNode))
         : tbc('Not yet named')]
@@ -211,10 +206,7 @@
 
     var item = el('li', { className: 'community', id: 'community-' + community.id }, [
       el('h3', { className: 'fold-heading' }, [toggle]),
-      el('div', { className: 'fold-body', id: bodyId }, [
-        community.about ? el('p', { className: 'entry-about', text: community.about }) : null,
-        dl
-      ])
+      el('div', { className: 'fold-body', id: bodyId }, [dl])
     ]);
     return item;
   }
@@ -246,13 +238,12 @@
   }
 
   function pastItem(community) {
-    var meta = [community.region, community.years].filter(Boolean);
+    var meta = [community.region].filter(Boolean);
     var names = community.organisers.map(function (p) { return p.name; });
-    if (names.length) meta.push((names.length > 1 ? 'Founding organisers: ' : 'Founding organiser: ') + listJoin(names));
+    if (names.length) meta.push((names.length > 1 ? 'Organisers: ' : 'Organiser: ') + listJoin(names));
     return el('li', { className: 'past-item', id: 'community-' + community.id }, [
       el('h4', { text: community.name }),
       el('p', { className: 'past-meta', text: meta.join(' · ') }),
-      community.about ? el('p', { text: community.about }) : null,
       community.website ? el('p', {}, [link(community.website)]) : null
     ]);
   }
@@ -286,7 +277,6 @@
     pastList.replaceChildren.apply(pastList, past.map(pastItem));
     document.querySelector('.past').hidden = !past.length;
 
-    renderGlance(members, emerging);
     setUpLeaderLines();
   }
 
@@ -352,17 +342,9 @@
   function setUpForm() {
     var form = document.getElementById('apply-form');
     var status = document.getElementById('apply-status');
-    var linksList = document.getElementById('apply-links');
+    // One box for the event links, one link per line (Ed, 2026-11-29).
+    var linksBox = document.getElementById('apply-links');
     var submit = form.querySelector('button[type="submit"]');
-    var linkCount = 1;
-
-    document.getElementById('apply-add-link').addEventListener('click', function () {
-      linkCount += 1;
-      var id = 'apply-link-' + linkCount;
-      var input = el('input', { id: id, name: 'eventLinks', type: 'url', inputmode: 'url', placeholder: 'https://', 'aria-describedby': 'apply-links-hint' });
-      linksList.appendChild(el('li', {}, [el('label', { className: 'visually-hidden', for: id, text: 'Event link ' + linkCount }), input]));
-      input.focus();
-    });
 
     function clearErrors() {
       form.querySelectorAll('.field-error').forEach(function (n) { n.remove(); });
@@ -386,18 +368,17 @@
       if (!name.value.trim()) problems.push([name, 'Enter your name.']);
       if (!email.value.trim()) problems.push([email, 'Enter an email address we can reply to.']);
       else if (!email.checkValidity()) problems.push([email, 'Enter an email address like name@example.org.']);
-      var linkInputs = Array.prototype.slice.call(linksList.querySelectorAll('input'));
-      var filled = linkInputs.filter(function (i) { return i.value.trim(); });
-      if (!filled.length) problems.push([linkInputs[0], 'Add a link to at least one event you’ve organised.']);
-      filled.forEach(function (i) {
-        if (!/^https?:\/\/\S+\.\S+/.test(i.value.trim())) problems.push([i, 'Enter a full web address, starting with https://']);
-      });
+      var links = linksBox.value.split(/\r?\n/).map(function (line) { return line.trim(); }).filter(Boolean);
+      if (!links.length) problems.push([linksBox, 'Add a link to at least one event you’ve organised.']);
+      else if (links.some(function (l) { return !/^https?:\/\/\S+\.\S+$/.test(l); })) {
+        problems.push([linksBox, 'Enter a full web address, starting with https://']);
+      }
       problems.forEach(function (p) { markError(p[0], p[1]); });
       if (problems.length) problems[0][0].focus();
       return problems.length ? null : {
         name: name.value.trim(),
         email: email.value.trim(),
-        eventLinks: filled.map(function (i) { return i.value.trim(); })
+        eventLinks: links
       };
     }
 
@@ -405,7 +386,7 @@
       status.className = 'form-status is-error';
       status.replaceChildren(
         el('p', {}, [el('strong', { text: 'Your application has not been sent.' }), ' ' + reason]),
-        el('p', {}, ['Please email it to ', addressNode(config.fallbackEmail || ''), ' instead, with your name and links to the events you’ve organised.'])
+        el('p', {}, ['Please email it to ', addressNode(config.fallbackEmail || ''), ' instead.'])
       );
       status.focus();
     }

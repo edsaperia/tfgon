@@ -26,7 +26,6 @@
       </a>
       <nav class="site-nav" aria-label="Sections">
         <ul>
-          <li><a href="#intro">About</a></li>
           <li><a href="#events">Events</a></li>
           <li><a href="#join">Join</a></li>
           <li><a href="#directory">Directory</a></li>
@@ -37,34 +36,16 @@
 
   <main id="main" class="wrap">
 
-    <section class="fold" id="intro" aria-labelledby="intro-heading">
-      <h2 class="fold-heading" id="intro-heading"><button type="button" class="fold-toggle" aria-expanded="true" aria-controls="intro-body">About the network</button></h2>
-      <div class="fold-body" id="intro-body">
-        <figure class="purpose">
-          <blockquote>
-            <p>Tech for Good Organisers Network UK brings together people running tech for good communities to share knowledge, strengthen existing networks, and support new ones so the movement can have real, lasting impact.</p>
-          </blockquote>
-          <figcaption>Our statement of purpose, agreed by everyone at the network’s 2026 retreat in Newcastle.</figcaption>
-        </figure>
+    <section class="intro" id="intro" aria-label="About the network">
+      <figure class="purpose">
+        <blockquote>
+          <p>Tech for Good Organisers Network UK brings together people running tech for good communities to share knowledge, strengthen existing networks, and support new ones so the movement can have real, lasting impact.</p>
+        </blockquote>
+      </figure>
 
-        <figure class="photo photo-wide">
-          <img src="img/members-tyne-bridge.jpg" width="1200" height="900" alt="About ten network members smiling together on the quayside under the Tyne Bridge in Newcastle.">
-        </figure>
-
-        <p class="definition">By <strong>tech for good</strong> we mean the intentional use of technology to drive positive outcomes for people and planet.</p>
-
-        <h3>The network at a glance</h3>
-        <ul class="glance">
-          <li id="glance-communities"><span class="glance-label">Communities</span> <span class="glance-text">See the <a href="#directory">directory</a>.</span></li>
-          <li><span class="glance-label">Meetings</span> <span class="glance-text">Three online quarterly meetings and one in-person retreat each year.</span></li>
-          <li><span class="glance-label">How it’s run</span> <span class="glance-text">By its members, with no central staff.</span></li>
-        </ul>
-
-        <ul class="audiences">
-          <li><strong>Do you run a tech-for-good community?</strong> <a href="#join">Find out how to join</a>.</li>
-          <li><strong>Are you a funder or partner?</strong> Contact <span class="placeholder">[FUNDERS CONTACT — Ed to supply]</span>.</li>
-        </ul>
-      </div>
+      <figure class="photo photo-wide">
+        <img src="img/members-tyne-bridge.jpg" width="1200" height="900" alt="About ten network members smiling together on the quayside under the Tyne Bridge in Newcastle.">
+      </figure>
     </section>
 
     <section class="fold" id="events" aria-labelledby="events-heading">
@@ -74,7 +55,6 @@
           <img src="img/members-dinner.jpg" width="800" height="588" loading="lazy" alt="About ten network members round a long dinner table, raising their drinks and smiling at the camera.">
         </figure>
         <div>
-          <p>The network’s own meetings, for its members.</p>
           <h3>Upcoming</h3>
           <ul class="event-list" id="events-upcoming"><li class="loading">Loading events…</li></ul>
           <h3>Past</h3>
@@ -91,15 +71,7 @@
             <img src="img/members-table.jpg" width="640" height="738" loading="lazy" alt="A group of network members around a long table in a bar, smiling at the camera.">
           </figure>
           <div>
-            <p>The network is for people who run tech-for-good communities in the UK. Joining is mostly by invitation, but if you run a community and would like to be part of it, you can apply.</p>
-            <ol class="steps">
-              <li>You fill in the short form below.</li>
-              <li>The network looks at the tech-for-good events you have organised.</li>
-              <li>We pass your application to the organiser nearest to you.</li>
-              <li>We discuss it at the next quarterly meeting.</li>
-            </ol>
-          </div>
-        </div>
+            <p>The network is for people who run tech-for-good communities in the UK. If you run a community and would like to be part of it, you can apply:</p>
 
         <form class="apply" id="apply-form" novalidate>
           <h3 id="apply-heading">Apply to join</h3>
@@ -112,14 +84,11 @@
             <span class="hint" id="apply-email-hint">We’ll use this to reply to you.</span>
             <input id="apply-email" name="email" type="email" autocomplete="email" aria-describedby="apply-email-hint" required>
           </div>
-          <fieldset class="field">
-            <legend>Links to tech-for-good events you’ve organised</legend>
-            <span class="hint" id="apply-links-hint">At least one: an event page, a meetup group, a write-up.</span>
-            <ul class="link-inputs" id="apply-links">
-              <li><label class="visually-hidden" for="apply-link-1">Event link 1</label><input id="apply-link-1" name="eventLinks" type="url" inputmode="url" placeholder="https://" aria-describedby="apply-links-hint" required></li>
-            </ul>
-            <button type="button" class="button-secondary" id="apply-add-link">Add another link</button>
-          </fieldset>
+          <div class="field">
+            <label for="apply-links">Links to tech-for-good events you’ve organised</label>
+            <span class="hint" id="apply-links-hint">e.g. event page, meetup group, etc.</span>
+            <textarea id="apply-links" name="eventLinks" rows="3" inputmode="url" placeholder="https://" aria-describedby="apply-links-hint" required></textarea>
+          </div>
           <div class="trap" aria-hidden="true">
             <label for="apply-website">Leave this empty</label>
             <input id="apply-website" name="website" type="text" tabindex="-1" autocomplete="off">
@@ -127,13 +96,14 @@
           <button type="submit" class="button-primary">Send application</button>
           <div class="form-status" id="apply-status" role="status" aria-live="polite" tabindex="-1"></div>
         </form>
+          </div>
+        </div>
       </div>
     </section>
 
     <section class="fold" id="directory" aria-labelledby="directory-heading">
       <h2 class="fold-heading" id="directory-heading"><button type="button" class="fold-toggle" aria-expanded="true" aria-controls="directory-body">Directory</button></h2>
       <div class="fold-body" id="directory-body">
-        <p>The communities in the network and where they are. Choose a circle or a name to see who runs it.</p>
         <div class="directory-layout">
           <div class="map" id="map">
             <!-- map:start -->
@@ -188,7 +158,6 @@
             <figure class="photo photo-past">
               <img src="img/members-street.jpg" width="1200" height="550" loading="lazy" alt="Members of the Tech for Good Organisers Network smiling and pulling faces for the camera on a street at night, in 2022.">
             </figure>
-            <p>These communities were among the network’s founding members. They are no longer active in it, and they are not on the map.</p>
             <ul class="past-list" id="past-list"></ul>
           </div>
         </section>
@@ -197,10 +166,5 @@
 
   </main>
 
-  <footer class="site-footer">
-    <div class="wrap">
-      <p>Tech for Good Organisers Network UK</p>
-    </div>
-  </footer>
 </body>
 </html>

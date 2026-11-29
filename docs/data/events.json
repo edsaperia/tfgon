@@ -1,51 +1,11 @@
 {
-  "_about": "The network's own meetings (TFGON events). One entry per meeting. The page sorts them: upcoming first (soonest first), then past (latest first). An event is upcoming until the day after its last day. Leave 'start' empty when the dates are not yet known. Never put a meeting link here: this file is public.",
+  "_about": "The network's own meetings (TFGON events). One entry per meeting: its 'name' and its date. Give the date as 'start' (YYYY-MM-DD) and, for a meeting over several days, 'end'; or, when only the quarter is known, as 'quarter' (YYYY-Qn, for example 2027-Q2) and no 'start'. The page shows only the date and the name, newest first. A meeting is upcoming until the day after it ends; a quarter-only meeting until its quarter ends. Never put a meeting link here: this file is public.",
   "events": [
-    {
-      "title": "Online quarterly meeting",
-      "format": "Online",
-      "start": "2027-03-03",
-      "end": "",
-      "time": "12:00–13:00",
-      "place": "",
-      "note": ""
-    },
-    {
-      "title": "National retreat 2027",
-      "format": "In person",
-      "start": "",
-      "end": "",
-      "year": "2027",
-      "time": "",
-      "place": "Bristol",
-      "note": "Dates to be confirmed."
-    },
-    {
-      "title": "Online quarterly meeting",
-      "format": "Online",
-      "start": "2026-11-25",
-      "end": "",
-      "time": "",
-      "place": "",
-      "note": ""
-    },
-    {
-      "title": "Online quarterly meeting",
-      "format": "Online",
-      "start": "2026-09-02",
-      "end": "",
-      "time": "",
-      "place": "",
-      "note": ""
-    },
-    {
-      "title": "National retreat",
-      "format": "In person",
-      "start": "2026-05-18",
-      "end": "2026-05-19",
-      "time": "",
-      "place": "Newcastle",
-      "note": "Where the network agreed its statement of purpose."
-    }
+    { "name": "2027 Annual Retreat", "quarter": "2027-Q2" },
+    { "name": "Quarterly Online Meeting", "start": "2027-03-03" },
+    { "name": "Quarterly Online Meeting", "start": "2026-11-25" },
+    { "name": "Organising Tools Workshop", "start": "2026-11-10" },
+    { "name": "Quarterly Online Meeting", "start": "2026-09-02" },
+    { "name": "2026 Annual Retreat", "start": "2026-05-18", "end": "2026-05-19" }
   ]
 }

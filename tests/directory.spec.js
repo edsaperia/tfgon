@@ -85,5 +85,7 @@ test('clicking a name in the list opens that entry', async ({ page }) => {
   const body = page.locator('#community-newspeak-house-body');
   await expect(body).toBeVisible();
   await expect(body).toContainText('Edward Saperia');
-  await expect(body.getByRole('link', { name: 'newspeak.house/events' })).toHaveAttribute('href', 'https://newspeak.house/events');
+  // The events link is no longer shown (Ed removed it); the website is.
+  await expect(body.getByRole('link', { name: 'newspeak.house' })).toHaveAttribute('href', 'https://newspeak.house');
+  await expect(body.getByRole('link', { name: 'newspeak.house/events' })).toHaveCount(0);
 });
