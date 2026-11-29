@@ -193,11 +193,9 @@
 
   function entryFor(community) {
     var bodyId = 'community-' + community.id + '-body';
-    var emerging = community.status === 'emerging';
     var toggle = el('button', { type: 'button', className: 'fold-toggle', 'aria-expanded': 'false', 'aria-controls': bodyId }, [
-      el('span', { className: 'community-dot' + (emerging ? ' community-dot-emerging' : '') + (community.pin && community.pin.online ? ' community-dot-none' : ''), 'aria-hidden': 'true' }),
-      el('span', { className: 'community-name', text: community.name }),
-      emerging ? el('span', { className: 'community-tag', text: 'Emerging' }) : null
+      el('span', { className: 'community-dot' + (community.pin && community.pin.online ? ' community-dot-none' : ''), 'aria-hidden': 'true' }),
+      el('span', { className: 'community-name', text: community.name })
     ]);
     var facts = [
       ['Region', document.createTextNode(community.region)],
@@ -218,14 +216,13 @@
   }
 
   function pinFor(community, svg) {
-    var emerging = community.status === 'emerging';
     var pin = el('button', {
       type: 'button',
-      className: 'pin' + (emerging ? ' pin-emerging' : ''),
+      className: 'pin',
       'aria-controls': 'community-' + community.id + '-body',
       'aria-expanded': 'false',
       'data-community': community.id,
-      'aria-label': community.name + (emerging ? ' (emerging)' : '') + ', ' + community.region,
+      'aria-label': community.name + ', ' + community.region,
       title: community.name
     });
     if (!community.pin.online) {
@@ -255,9 +252,7 @@
   }
 
   function renderDirectory(communities) {
-    var onMap = communities.filter(function (c) { return c.status === 'member' || c.status === 'emerging'; });
-    var members = onMap.filter(function (c) { return c.status === 'member'; });
-    var emerging = onMap.filter(function (c) { return c.status === 'emerging'; });
+    var onMap = communities.filter(function (c) { return c.status === 'member'; });
     var past = communities.filter(function (c) { return c.status === 'past'; });
     // The list follows the data file's order, which is chosen so that no two
     // leader lines cross; online communities (no circle, no line) go last.

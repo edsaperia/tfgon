@@ -14,14 +14,14 @@ const MEMBERS = {
   'newspeak-house': 'Newspeak House',
   'techsoup-connect-england': 'TechSoup Connect England',
   'digital-leads-network': 'Digital Leads Network',
+  // No longer marked "emerging" (Ed, 2026-11-29: a community in the directory exists).
+  'north-west-england': 'North West England',
+  'north-east-england': 'North East England',
 };
 // The two online communities have no circle and no line (Ed, 2026-11-29).
 const ONLINE = ['techsoup-connect-england', 'digital-leads-network'];
 const ON_MAP = Object.fromEntries(Object.entries(MEMBERS).filter(([id]) => !ONLINE.includes(id)));
-const EMERGING = {
-  'north-west-england': 'North West England',
-  'north-east-england': 'North East England',
-};
+const EMERGING = {}; // Ed removed the emerging/member distinction (2026-11-29)
 const PAST = ['Tech for Good London / Global', 'Tech for Good Live', 'Tech for Good Oxford', 'Digital for Good', 'Tech for Good Exeter', 'Social Tech North East', 'NetSquared Midlands'];
 // Exactly these seven (Ed, 2026-11-29: the four chosen on 2026-11-28 plus three
 // more); the old site's flipchart photo is not used.
@@ -66,12 +66,6 @@ test('every current community has exactly one black circle on the logo map, and 
     const c = page.locator(`#map .pin[data-community="${id}"]`);
     await expect(c, name).toHaveCount(1);
     expect(await c.evaluate((n) => getComputedStyle(n).backgroundColor), name).toBe(BLACK);
-  }
-  for (const [id, name] of Object.entries(EMERGING)) {
-    const c = page.locator(`#map .pin[data-community="${id}"]`);
-    await expect(c, name).toHaveCount(1);
-    const style = await c.evaluate((n) => { const s = getComputedStyle(n); return [s.borderTopStyle, s.borderTopColor]; });
-    expect(style, name).toEqual(['dashed', BLACK]);
   }
   const titles = await circles.evaluateAll((cs) => cs.map((c) => c.title));
   for (const name of PAST) expect(titles).not.toContain(name);

@@ -1,5 +1,5 @@
 {
-  "_about": "The directory: one entry per community, listed in this file's order, showing its name, region, who runs it, its website and its organisers. 'status' is 'member', 'emerging' or 'past'. Members and emerging groups get a circle on the map; past communities are listed at the foot of the directory and get no circle, so moving one back is a one-word change to 'status'. 'pin' is where its circle goes on the directory map, which is the network's mark drawn large: 'x' and 'y' are in the mark's own grid (0 to 10 across and down, as in docs/img/mark.svg), placed by eye on the stylised shape. Use 'online': true instead for a community that meets online or across the UK. An organiser's 'email' and 'photo' stay empty unless that organiser has agreed to publish them. Never put a phone number or a personal email address here: this file is public. The order of the current communities is chosen so that the directory's leader lines never cross: north to south on the map, with the online communities (no circle) last.",
+  "_about": "The directory: one entry per community, listed in this file's order, showing its name, region, who runs it, its website and its organisers. 'status' is 'member' or 'past'. Members get a circle on the map (unless they meet online); past communities are listed at the foot of the directory and get no circle, so moving one back is a one-word change to 'status'. 'pin' is where its circle goes on the directory map, which is the network's mark drawn large: 'x' and 'y' are in the mark's own grid (0 to 10 across and down, as in docs/img/mark.svg), placed by eye on the stylised shape. Use 'online': true instead for a community that meets online or across the UK. An organiser's 'email' and 'photo' stay empty unless that organiser has agreed to publish them. Never put a phone number or a personal email address here: this file is public. The order of the current communities is chosen so that the directory's leader lines never cross: north to south on the map, with the online communities (no circle) last.",
   "communities": [
     {
       "id": "tech-for-good-scotland",
@@ -16,7 +16,7 @@
     {
       "id": "north-east-england",
       "name": "North East England",
-      "status": "emerging",
+      "status": "member",
       "region": "North East England (Newcastle)",
       "runBy": "",
       "website": "",
@@ -26,7 +26,7 @@
     {
       "id": "north-west-england",
       "name": "North West England",
-      "status": "emerging",
+      "status": "member",
       "region": "North West England (Manchester)",
       "runBy": "",
       "website": "",

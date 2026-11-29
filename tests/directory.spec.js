@@ -107,3 +107,20 @@ test('clicking a name in the list opens that entry', async ({ page }) => {
   await expect(body.getByRole('link', { name: 'newspeak.house' })).toHaveAttribute('href', 'https://newspeak.house');
   await expect(body.getByRole('link', { name: 'newspeak.house/events' })).toHaveCount(0);
 });
+
+// Ed, 2026-11-29: no "member community" / "emerging group" distinction. A
+// community in the directory exists; nothing marks some as emerging.
+test('no community is marked as emerging, and there is no legend', async ({ page }) => {
+  await openPage(page, '/#directory');
+  await expect(page.locator('#directory')).not.toContainText(/emerging/i);
+  await expect(page.locator('.legend, .community-tag')).toHaveCount(0);
+  const circles = await page.locator('#map .pin').evaluateAll((ps) => ps.map((p) => {
+    const s = getComputedStyle(p); return [p.title, s.backgroundColor, s.borderTopStyle, p.getAttribute('aria-label')];
+  }));
+  expect(circles.length).toBe(WITH_CIRCLE.length);
+  for (const [name, bg, border, label] of circles) {
+    expect(bg, name).toBe('rgb(0, 0, 0)');
+    expect(border, name).not.toBe('dashed');
+    expect(label, name).not.toMatch(/emerging/i);
+  }
+});

@@ -270,8 +270,6 @@ main { padding-top: 1.5rem; padding-bottom: 3rem; }
   cursor: pointer; z-index: 1;
 }
 .pin:hover, .pin[aria-expanded="true"] { box-shadow: 0 0 0 2px var(--circle-edge), 0 0 0 5px var(--yellow); }
-/* An emerging group: a dashed black ring, hollow. */
-.pin-emerging { background: transparent; border: 4px dashed var(--circle); }
 
 
 /* Leader lines from each circle to its entry: desktop only, drawn by site.js. */
@@ -282,9 +280,6 @@ main { padding-top: 1.5rem; padding-bottom: 3rem; }
 .leader-lines circle { fill: var(--text-soft); }
 .leader-lines circle.is-open { fill: var(--yellow); }
 
-.legend { color: var(--text-soft); font-size: 0.95rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
-.legend-pin { display: inline-block; width: 16px; height: 16px; border-radius: 50%; background: var(--circle); box-shadow: 0 0 0 2px var(--circle-edge); }
-.legend-pin-emerging { background: transparent; border: 3px dashed var(--circle); margin-left: 0.75rem; }
 
 .community-list, .past-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.5rem; }
 .community { background: var(--raised); border: 1px solid transparent; border-radius: var(--radius); scroll-margin-top: 1rem; }
@@ -294,8 +289,6 @@ main { padding-top: 1.5rem; padding-bottom: 3rem; }
 .community .fold-toggle::after { width: 1.3rem; height: 1.3rem; margin-left: auto; }
 .community-dot { flex: none; width: 14px; height: 14px; border-radius: 50%; background: var(--circle); box-shadow: 0 0 0 2px var(--circle-edge); }
 .community-dot-none { visibility: hidden; } /* online: no circle on the map, so none here */
-.community-dot-emerging { background: transparent; border: 3px dashed var(--circle); }
-.community-tag { font-size: 0.8rem; font-weight: 700; padding: 0.05em 0.5em; border: 1px solid var(--green); color: var(--green); border-radius: 999px; white-space: nowrap; }
 .community .fold-body { padding: 0 0.9rem 0.9rem; }
 .entry-facts { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 0.2rem 1rem; }
 .entry-facts dt { font-weight: 700; }
