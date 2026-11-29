@@ -15,13 +15,17 @@ const MEMBERS = {
   'techsoup-connect-england': 'TechSoup Connect England',
   'digital-leads-network': 'Digital Leads Network',
 };
+// The two online communities have no circle and no line (Ed, 2026-11-29).
+const ONLINE = ['techsoup-connect-england', 'digital-leads-network'];
+const ON_MAP = Object.fromEntries(Object.entries(MEMBERS).filter(([id]) => !ONLINE.includes(id)));
 const EMERGING = {
   'north-west-england': 'North West England',
   'north-east-england': 'North East England',
 };
 const PAST = ['Tech for Good London / Global', 'Tech for Good Live', 'Tech for Good Oxford', 'Digital for Good', 'Tech for Good Exeter', 'Social Tech North East', 'NetSquared Midlands'];
-// Exactly these four (Ed, 2026-11-28); the old site's flipchart photo is not used.
-const PHOTOS = ['img/members-tyne-bridge.jpg', 'img/members-dinner.jpg', 'img/members-table.jpg', 'img/members-street.jpg'];
+// Exactly these seven (Ed, 2026-11-29: the four chosen on 2026-11-28 plus three
+// more); the old site's flipchart photo is not used.
+const PHOTOS = ['img/members-tyne-bridge.jpg', 'img/members-dinner.jpg', 'img/members-table.jpg', 'img/members-street.jpg', 'img/members-library-gates.jpg', 'img/members-studio-group.jpg', 'img/thirdsectorlab-event.jpg'];
 
 async function openEverything(page) {
   const closed = await page.locator('.fold-toggle[aria-expanded="false"]').evaluateAll((ts) => ts.map((t) => t.getAttribute('aria-controls')));
@@ -57,8 +61,8 @@ test('every current community has exactly one black circle on the logo map, and 
   await expect(page.locator('#map path.map-land')).toHaveCount(0);
 
   const circles = page.locator('#map .pin');
-  await expect(circles).toHaveCount(Object.keys(MEMBERS).length + Object.keys(EMERGING).length);
-  for (const [id, name] of Object.entries(MEMBERS)) {
+  await expect(circles).toHaveCount(Object.keys(ON_MAP).length + Object.keys(EMERGING).length);
+  for (const [id, name] of Object.entries(ON_MAP)) {
     const c = page.locator(`#map .pin[data-community="${id}"]`);
     await expect(c, name).toHaveCount(1);
     expect(await c.evaluate((n) => getComputedStyle(n).backgroundColor), name).toBe(BLACK);
@@ -79,7 +83,7 @@ const nextFrames = (page) => page.evaluate(() => new Promise((r) => requestAnima
 
 async function expectLinesCorrect(page) {
   await nextFrames(page);
-  for (const [id, name] of Object.entries({ ...MEMBERS, ...EMERGING })) {
+  for (const [id, name] of Object.entries({ ...ON_MAP, ...EMERGING })) {
     const line = page.locator(`.leader-lines line[data-community="${id}"]`);
     await expect(line, name).toHaveCount(1);
     const geo = await page.evaluate((cid) => {
@@ -117,11 +121,15 @@ test('on desktop each circle has a line to its entry, and on a phone none does',
   await expectLinesCorrect(page);
 
   // Still correct after entries unfold and fold, which moves the entries below them.
+  // (One community opens at a time, so opening South West folds Scotland.)
   await page.locator('#map .pin[data-community="tech-for-good-scotland"]').click();
-  await page.locator('#community-list').getByRole('button', { name: 'Tech4Good South West' }).click();
   await expect(page.locator('.leader-lines line[data-community="tech-for-good-scotland"]')).toHaveClass(/is-open/);
   await expectLinesCorrect(page);
-  await page.locator('#community-list').getByRole('button', { name: 'Tech for Good Scotland' }).click();
+  await page.locator('#community-list').getByRole('button', { name: 'Tech4Good South West' }).click();
+  await expect(page.locator('.leader-lines line[data-community="tech4good-south-west"]')).toHaveClass(/is-open/);
+  await expect(page.locator('.leader-lines line[data-community="tech-for-good-scotland"]')).not.toHaveClass(/is-open/);
+  await expectLinesCorrect(page);
+  await page.locator('#community-list').getByRole('button', { name: 'Tech4Good South West' }).click();
   await expectLinesCorrect(page);
 
   // And after the window is resized.
@@ -134,7 +142,7 @@ test('on desktop each circle has a line to its entry, and on a phone none does',
   await expect(page.locator('.leader-lines')).toBeHidden();
 });
 
-test('each of the four member photos loads from the page itself, with alt text and a fixed size', async ({ page, baseURL }) => {
+test('each of the seven member photos loads from the page itself, with alt text and a fixed size', async ({ page, baseURL }) => {
   await openPage(page);
   await openEverything(page);
   // The photos are in the opening collage, above <main> (Ed, 2026-11-29).
@@ -153,4 +161,49 @@ test('each of the four member photos loads from the page itself, with alt text a
     expect(Number(info.w), `${src} width`).toBeGreaterThan(0);
     expect(Number(info.h), `${src} height`).toBeGreaterThan(0);
   }
+});
+
+// No two leader lines cross (Ed, 2026-11-29, question 43 a), checked
+// geometrically from their end points, after entries fold and at two widths.
+function crosses(a, b) {
+  const orient = (p, q, r) => Math.sign((q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]));
+  const [p1, p2, p3, p4] = [a.slice(0, 2), a.slice(2), b.slice(0, 2), b.slice(2)];
+  return orient(p1, p2, p3) * orient(p1, p2, p4) < 0 && orient(p3, p4, p1) * orient(p3, p4, p2) < 0;
+}
+
+test('on desktop, no two leader lines cross', async ({ page }) => {
+  test.skip(!isDesktop(page), 'the lines are desktop only; the phone project checks there are none');
+  for (const width of [1280, 1000, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const open of [[], ['tech-for-good-scotland'], ['tech-for-good-scotland', 'north-west-england', 'newspeak-house']]) {
+      await page.goto('about:blank'); // a fresh page each round (a hash-only change would not reload)
+      await openPage(page, '/#directory');
+      for (const id of open) await page.locator(`#map .pin[data-community="${id}"]`).click();
+      await nextFrames(page);
+      await expect(page.locator('#community-list .community.is-open')).toHaveCount(open.length ? 1 : 0);
+      const lines = await page.locator('.leader-lines line').evaluateAll((ls) => ls.map((l) => ({
+        id: l.getAttribute('data-community'), seg: ['x1', 'y1', 'x2', 'y2'].map((a) => Number(l.getAttribute(a))),
+      })));
+      expect(lines.length).toBe(Object.keys(ON_MAP).length + Object.keys(EMERGING).length);
+      const crossings = [];
+      for (let i = 0; i < lines.length; i++) {
+        for (let j = i + 1; j < lines.length; j++) {
+          if (crosses(lines[i].seg, lines[j].seg)) crossings.push(`${lines[i].id} × ${lines[j].id}`);
+        }
+      }
+      expect(crossings, `at ${width}px with ${open.join(', ') || 'nothing'} open`).toEqual([]);
+    }
+  }
+});
+
+// Opening one community folds any other that is open (so the lines never cross:
+// with two or more open, some list orders would always cross somewhere).
+test('opening one community folds the one already open', async ({ page }) => {
+  await openPage(page, '/#directory');
+  await page.locator('#community-list').getByRole('button', { name: 'Tech for Good Scotland' }).click();
+  await expect(page.locator('#community-tech-for-good-scotland-body')).toBeVisible();
+  await page.locator('#community-list').getByRole('button', { name: 'Newspeak House' }).click();
+  await expect(page.locator('#community-newspeak-house-body')).toBeVisible();
+  await expect(page.locator('#community-tech-for-good-scotland-body')).toBeHidden();
+  await expect(page.locator('#community-list .community.is-open')).toHaveCount(1);
 });

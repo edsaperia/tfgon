@@ -15,6 +15,10 @@ const ON_MAP = [
   'North West England',
   'North East England',
 ];
+// The two online communities have no circle on the map and are listed last
+// (Ed, 2026-11-29: the "Online and UK-wide" box is removed).
+const ONLINE = ['TechSoup Connect England', 'Digital Leads Network'];
+const WITH_CIRCLE = ON_MAP.filter((n) => !ONLINE.includes(n));
 const PAST = [
   'Tech for Good London / Global',
   'Tech for Good Live',
@@ -43,14 +47,28 @@ test('no organiser has an email address or photo yet (consent not given)', () =>
   }
 });
 
-test('every current community has exactly one pin and one entry', async ({ page }) => {
+test('every current community has one entry; each with a map location has exactly one pin', async ({ page }) => {
   await openPage(page, '/#directory');
-  await expect(page.locator('.pin')).toHaveCount(ON_MAP.length);
+  await expect(page.locator('.pin')).toHaveCount(WITH_CIRCLE.length);
   await expect(page.locator('#community-list > .community')).toHaveCount(ON_MAP.length);
   for (const name of ON_MAP) {
-    await expect(page.locator('.pin').filter({ has: page.locator(`xpath=self::*[@title=${JSON.stringify(name)}]`) })).toHaveCount(1);
     await expect(page.locator('#community-list .community-name').getByText(name, { exact: true })).toHaveCount(1);
   }
+  for (const name of WITH_CIRCLE) {
+    await expect(page.locator('.pin').filter({ has: page.locator(`xpath=self::*[@title=${JSON.stringify(name)}]`) })).toHaveCount(1);
+  }
+});
+
+test('the two online communities have no pin and are listed last', async ({ page }) => {
+  await openPage(page, '/#directory');
+  const titles = await page.locator('.pin').evaluateAll((pins) => pins.map((p) => p.title));
+  for (const name of ONLINE) expect(titles).not.toContain(name);
+  await expect(page.locator('#map-online')).toHaveCount(0);
+  const names = await page.locator('#community-list .community-name').allTextContents();
+  expect(names.slice(-2).sort()).toEqual([...ONLINE].sort());
+  // and their region still says online
+  await page.locator('#community-list').getByRole('button', { name: 'Digital Leads Network' }).click();
+  await expect(page.locator('#community-digital-leads-network-body')).toContainText('UK-wide (online)');
 });
 
 test('no past community has a pin, and each is in the folded list', async ({ page }) => {
@@ -64,7 +82,7 @@ test('no past community has a pin, and each is in the folded list', async ({ pag
   await expect(page.locator('#past-list .past-item h4')).toHaveText(PAST);
 });
 
-for (const name of ON_MAP) {
+for (const name of WITH_CIRCLE) {
   test(`clicking the pin for ${name} opens its entry`, async ({ page }) => {
     await openPage(page, '/#directory');
     const pin = page.locator(`.pin[title=${JSON.stringify(name)}]`);

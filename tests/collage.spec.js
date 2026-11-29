@@ -7,7 +7,8 @@ const { test, expect } = require('@playwright/test');
 const { openPage } = require('./helpers');
 
 const TITLE = 'Tech for Good Organisers Network';
-const PHOTOS = ['img/members-tyne-bridge.jpg', 'img/members-dinner.jpg', 'img/members-table.jpg', 'img/members-street.jpg'];
+// All seven photos (Ed, 2026-11-29: three more added to the four).
+const PHOTOS = ['img/members-tyne-bridge.jpg', 'img/members-dinner.jpg', 'img/members-table.jpg', 'img/members-street.jpg', 'img/members-library-gates.jpg', 'img/members-studio-group.jpg', 'img/thirdsectorlab-event.jpg'];
 const NEON = ['rgb(255, 46, 136)', 'rgb(255, 228, 31)', 'rgb(34, 242, 160)', 'rgb(30, 190, 255)'];
 const WHITE = 'rgb(255, 255, 255)';
 
@@ -34,7 +35,7 @@ test('the collage runs edge to edge at the very top', async ({ page }) => {
   expect(Math.round(box.width)).toBe(box.viewport);
 });
 
-test('exactly four photos, all in the collage and nowhere else', async ({ page }) => {
+test('exactly seven photos, all in the collage and nowhere else', async ({ page }) => {
   await openPage(page);
   const all = await page.locator('img[src$=".jpg"]').evaluateAll((is) => is.map((i) => [i.getAttribute('src'), !!i.closest('#collage')]));
   expect(all.map((a) => a[0]).sort()).toEqual([...PHOTOS].sort());

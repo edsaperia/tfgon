@@ -50,6 +50,12 @@
     else body.setAttribute('hidden', '');
     var entry = toggle.closest('.community');
     if (entry) {
+      // One community open at a time, so the leader lines never cross.
+      if (open) {
+        document.querySelectorAll('.community.is-open').forEach(function (other) {
+          if (other !== entry) setOpen(other.querySelector('.fold-toggle'), false);
+        });
+      }
       entry.classList.toggle('is-open', open);
       var pin = document.querySelector('.pin[aria-controls="' + body.id + '"]');
       if (pin) pin.setAttribute('aria-expanded', String(open));
@@ -253,24 +259,21 @@
     var members = onMap.filter(function (c) { return c.status === 'member'; });
     var emerging = onMap.filter(function (c) { return c.status === 'emerging'; });
     var past = communities.filter(function (c) { return c.status === 'past'; });
-    // North to south, by where each circle sits, so the leader lines cross as
-    // little as possible. Online communities sit where their box is drawn.
-    var ONLINE_BOX_Y = 4.4;
-    var mapY = function (c) { return c.pin.online ? ONLINE_BOX_Y : c.pin.y; };
-    var ordered = onMap.slice().sort(function (a, b) { return mapY(a) - mapY(b); });
+    // The list follows the data file's order, which is chosen so that no two
+    // leader lines cross; online communities (no circle, no line) go last.
+    var onlineLast = function (c) { return c.pin && c.pin.online ? 1 : 0; };
+    var ordered = onMap.slice().sort(function (a, b) { return onlineLast(a) - onlineLast(b); });
 
     var svg = document.querySelector('#map .map-drawing');
     var list = document.getElementById('community-list');
     var pins = document.getElementById('map-pins');
-    var onlinePins = document.getElementById('map-online-pins');
 
     var entries = [];
     ordered.forEach(function (community) {
       entries.push(entryFor(community));
-      (community.pin.online ? onlinePins : pins).appendChild(pinFor(community, svg));
+      if (!community.pin.online) pins.appendChild(pinFor(community, svg)); // online: no circle
     });
     list.replaceChildren.apply(list, entries);
-    document.getElementById('map-online').hidden = !onlinePins.children.length;
     list.querySelectorAll('.fold-toggle').forEach(setUpFold);
 
     var pastList = document.getElementById('past-list');
