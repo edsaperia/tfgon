@@ -25,12 +25,12 @@ test('the events list is exactly these six, date and name only, in this order', 
     e.textContent.replace(/\s+/g, ''),
   ]));
   expect(shown.map((s) => [s[0], s[1]])).toEqual([
-    ['Q2 2027', '2027 Annual Retreat'],
+    ['Q2 2027', '2027 Annual Retreat (Bristol)'],
     ['3 March 2027', 'Quarterly Online Meeting'],
     ['25 November 2026', 'Quarterly Online Meeting'],
     ['10 November 2026', 'Organising Tools Workshop'],
     ['2 September 2026', 'Quarterly Online Meeting'],
-    ['18–19 May 2026', '2026 Annual Retreat'],
+    ['18–19 May 2026', '2026 Annual Retreat (Newcastle)'],
   ]);
   // nothing else in each event: no format, place, time or note
   for (const [date, name, all] of shown) expect(all).toBe(`${date}${name}`.replace(/\s+/g, ''));

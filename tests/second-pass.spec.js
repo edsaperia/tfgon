@@ -115,13 +115,13 @@ test('on desktop each circle has a line to its entry, and on a phone none does',
   await expectLinesCorrect(page);
 
   // Still correct after entries unfold and fold, which moves the entries below them.
-  // (One community opens at a time, so opening South West folds Scotland.)
+  // (Several may be open at once: opening South West leaves Scotland open.)
   await page.locator('#map .pin[data-community="tech-for-good-scotland"]').click();
   await expect(page.locator('.leader-lines line[data-community="tech-for-good-scotland"]')).toHaveClass(/is-open/);
   await expectLinesCorrect(page);
   await page.locator('#community-list').getByRole('button', { name: 'Tech4Good South West' }).click();
   await expect(page.locator('.leader-lines line[data-community="tech4good-south-west"]')).toHaveClass(/is-open/);
-  await expect(page.locator('.leader-lines line[data-community="tech-for-good-scotland"]')).not.toHaveClass(/is-open/);
+  await expect(page.locator('.leader-lines line[data-community="tech-for-good-scotland"]')).toHaveClass(/is-open/);
   await expectLinesCorrect(page);
   await page.locator('#community-list').getByRole('button', { name: 'Tech4Good South West' }).click();
   await expectLinesCorrect(page);
@@ -158,7 +158,9 @@ test('each of the seven member photos loads from the page itself, with alt text 
 });
 
 // No two leader lines cross (Ed, 2026-11-29, question 43 a), checked
-// geometrically from their end points, after entries fold and at two widths.
+// geometrically from their end points. Narrowed: Ed chose to allow several open
+// entries (question 47 b) and accepts that lines may then cross, so this checks
+// only the states where it holds: nothing open, and each entry open alone.
 function crosses(a, b) {
   const orient = (p, q, r) => Math.sign((q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]));
   const [p1, p2, p3, p4] = [a.slice(0, 2), a.slice(2), b.slice(0, 2), b.slice(2)];
@@ -169,7 +171,7 @@ test('on desktop, no two leader lines cross', async ({ page }) => {
   test.skip(!isDesktop(page), 'the lines are desktop only; the phone project checks there are none');
   for (const width of [1280, 1000, 1440]) {
     await page.setViewportSize({ width, height: 900 });
-    for (const open of [[], ['tech-for-good-scotland'], ['tech-for-good-scotland', 'north-west-england', 'newspeak-house']]) {
+    for (const open of [[], ...Object.keys({ ...ON_MAP, ...EMERGING }).map((id) => [id])]) {
       await page.goto('about:blank'); // a fresh page each round (a hash-only change would not reload)
       await openPage(page, '/#directory');
       for (const id of open) await page.locator(`#map .pin[data-community="${id}"]`).click();
@@ -190,14 +192,12 @@ test('on desktop, no two leader lines cross', async ({ page }) => {
   }
 });
 
-// Opening one community folds any other that is open (so the lines never cross:
-// with two or more open, some list orders would always cross somewhere).
-test('opening one community folds the one already open', async ({ page }) => {
+// Ed, 2026-11-29 (question 47 b): several entries may be open at once.
+test('opening entry A and then entry B leaves both open', async ({ page }) => {
   await openPage(page, '/#directory');
   await page.locator('#community-list').getByRole('button', { name: 'Tech for Good Scotland' }).click();
-  await expect(page.locator('#community-tech-for-good-scotland-body')).toBeVisible();
   await page.locator('#community-list').getByRole('button', { name: 'Newspeak House' }).click();
+  await expect(page.locator('#community-tech-for-good-scotland-body')).toBeVisible();
   await expect(page.locator('#community-newspeak-house-body')).toBeVisible();
-  await expect(page.locator('#community-tech-for-good-scotland-body')).toBeHidden();
-  await expect(page.locator('#community-list .community.is-open')).toHaveCount(1);
+  await expect(page.locator('#community-list .community.is-open')).toHaveCount(2);
 });

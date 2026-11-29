@@ -133,43 +133,40 @@ h3 { font-size: 1.15rem; margin: 1.6em 0 0.5em; }
   .collage-grid { grid-template-columns: 1fr 1fr; grid-template-rows: 64vw repeat(3, 40vw); height: auto; }
   .collage-lead { grid-column: 1 / span 2; grid-row: 1; }
   .photo-studio, .photo-library, .photo-street, .photo-dinner, .photo-table, .photo-thirdsectorlab { grid-column: auto; grid-row: auto; }
-  .photo-tyne    { object-position: 50% 100%; } /* the people sit high, clear of the title */
+  .photo-tyne    { object-position: 50% 0%; } /* the people sit low, clear of the title at the top */
   .photo-library { object-position: 50% 40%; }
 }
 
-/* The title band: a dark gradient along the bottom of the lead photo, so the
-   title reads on every crop (tests/collage.spec.js measures the worst case). */
+/* The title band: the mark and title at the top left of the lead photo, over a
+   dark gradient from the top, so the title reads on every crop
+   (tests/collage.spec.js measures the worst case). Plain white (Ed, 2026-11-29). */
 .collage-title {
-  position: absolute; left: 0; right: 0; bottom: 0;
-  padding: 2.5rem 1rem 1.3rem max(16px, calc((100vw - var(--wrap)) / 2 + 16px));
-  background: linear-gradient(to top, rgba(23, 33, 43, 0.95) 0%, rgba(23, 33, 43, 0.9) 70%, rgba(23, 33, 43, 0) 100%);
+  position: absolute; left: 0; right: 0; top: 0;
+  padding: 1.3rem 1rem 2.5rem max(16px, calc((100vw - var(--wrap)) / 2 + 16px));
+  background: linear-gradient(rgba(23, 33, 43, 0.95) 0%, rgba(23, 33, 43, 0.9) 70%, rgba(23, 33, 43, 0) 100%);
 }
 .collage-title-inner { display: flex; align-items: center; gap: clamp(0.75rem, 1.5vw, 1.25rem); }
 .collage-mark { flex: none; width: clamp(44px, 5.2vw, 80px); height: auto; } /* the facets only: no tile, no box */
 .title { margin: 0; font-size: clamp(1.5rem, 3.2vw, 3.4rem); font-weight: 700; line-height: 1.04; letter-spacing: -0.01em; }
 .title-line { display: block; }
+.title-word { color: #fff; }
 @media (max-width: 40rem) {
-  .collage-title { padding: 1.5rem 16px 0.8rem; }
+  .collage-title { padding: 0.8rem 16px 1.5rem; }
   .title { font-size: clamp(1.5rem, 7.4vw, 2.2rem); }
 }
 
-/* The three title styles, for Ed to choose from (?title=white|neon|glow; TEMPORARY). */
-.title-word { color: var(--text); }
-[data-title="white"] .title-word { text-shadow: none; }
-[data-title="glow"] .title-word {
-  text-shadow: 0 0 2px rgba(255, 255, 255, 0.9), 0 0 10px var(--pink), 0 0 22px var(--blue), 0 0 38px var(--green);
-}
-[data-title="neon"] .title-word-1 { color: var(--yellow); }
-[data-title="neon"] .title-word-2 { color: var(--green); }
-[data-title="neon"] .title-word-3 { color: var(--blue); }
-[data-title="neon"] .title-word-4 { color: var(--pink); }
-[data-title="neon"] .title-word-5 { color: var(--yellow); }
-
-/* Folding sections ------------------------------------------------------ */
+/* Sections and folds ---------------------------------------------------- */
+/* Upcoming Events, Directory and Join are always open; the folds left are
+   Past Events, each directory entry and the past communities. */
 
 main { padding-top: 1.5rem; padding-bottom: 3rem; }
 
-.fold { border-bottom: 1px solid var(--line); }
+.section { border-bottom: 1px solid var(--line); padding-bottom: 2rem; }
+.section-heading { margin: 0; padding: 1.1rem 0; font-size: 1.6rem; display: flex; align-items: center; gap: 1rem; }
+.section-heading::before { content: ""; flex: none; width: 0.9rem; height: 0.9rem; border-radius: 3px; background: var(--accent); }
+.past-events { margin-top: 1rem; border-top: 1px solid var(--line); }
+.past-events .fold-heading { font-size: 1.25rem; }
+.past-events .fold-body { padding-bottom: 0; }
 .fold-heading { margin: 0; font-size: 1.6rem; }
 .fold-toggle {
   all: inherit; /* keep the heading's font */
@@ -187,15 +184,9 @@ main { padding-top: 1.5rem; padding-bottom: 3rem; }
 .fold-toggle[aria-expanded="true"]::after {
   background: linear-gradient(currentColor, currentColor) center / 0.75rem 2px no-repeat;
 }
-#events .fold-heading { --accent: var(--yellow); }
-#join .fold-heading { --accent: var(--green); }
-#directory .fold-heading { --accent: var(--blue); }
-.fold > .fold-heading .fold-toggle::before {
-  content: ""; flex: none; width: 0.9rem; height: 0.9rem; border-radius: 3px;
-  background: var(--accent); order: -1;
-}
-.fold > .fold-heading .fold-toggle { justify-content: flex-start; }
-.fold > .fold-heading .fold-toggle::after { margin-left: auto; }
+#events { --accent: var(--yellow); }
+#join { --accent: var(--green); }
+#directory { --accent: var(--blue); }
 
 .fold-body { padding-bottom: 2rem; }
 

@@ -1,15 +1,13 @@
 // The opening collage (Ed, 2026-11-29): the four photos, full bleed at the very
 // top, with "Tech for Good Organisers Network" set large over them beside the
 // mark; no header and no menu; the statement of purpose directly under it; and
-// three title styles chosen with ?title= for Ed to compare. Expected values are
-// written by hand.
+// the title in plain white (Ed's choice). Expected values are written by hand.
 const { test, expect } = require('@playwright/test');
 const { openPage } = require('./helpers');
 
 const TITLE = 'Tech for Good Organisers Network';
 // All seven photos (Ed, 2026-11-29: three more added to the four).
 const PHOTOS = ['img/members-tyne-bridge.jpg', 'img/members-dinner.jpg', 'img/members-table.jpg', 'img/members-street.jpg', 'img/members-library-gates.jpg', 'img/members-studio-group.jpg', 'img/thirdsectorlab-event.jpg'];
-const NEON = ['rgb(255, 46, 136)', 'rgb(255, 228, 31)', 'rgb(34, 242, 160)', 'rgb(30, 190, 255)'];
 const WHITE = 'rgb(255, 255, 255)';
 
 test('there is no header or menu, and the collage is the first thing on the page', async ({ page }) => {
@@ -63,26 +61,17 @@ test('the statement of purpose follows directly under the collage', async ({ pag
   expect(geo.quoteTop - geo.collageBottom).toBeLessThan(120);
 });
 
-for (const [query, expected] of [['', 'glow'], ['?title=glow', 'glow'], ['?title=white', 'white'], ['?title=neon', 'neon'], ['?title=nonsense', 'glow']]) {
-  test(`title style: "${query || 'no setting'}" shows ${expected}`, async ({ page }) => {
+// Ed chose plain white (2026-11-29), so the temporary ?title= switch is gone:
+// the title is white with no shadow, whatever the address says.
+for (const query of ['', '?title=glow', '?title=neon']) {
+  test(`the title is plain white ("${query || 'no setting'}")`, async ({ page }) => {
     await openPage(page, '/' + query);
-    await expect(page.locator('html')).toHaveAttribute('data-title', expected);
+    await expect(page.locator('html')).not.toHaveAttribute('data-title', /.*/);
     const words = await page.locator('#collage h1 .title-word').evaluateAll((ws) => ws.map((w) => {
       const s = getComputedStyle(w); return { color: s.color, shadow: s.textShadow };
     }));
     expect(words.length).toBe(5);
-    if (expected === 'white') {
-      for (const w of words) { expect(w.color).toBe(WHITE); expect(w.shadow).toBe('none'); }
-    } else if (expected === 'glow') {
-      for (const w of words) {
-        expect(w.color).toBe(WHITE);
-        // a neon glow: the shadow carries at least two of the neon colours
-        expect(NEON.filter((c) => w.shadow.includes(c)).length).toBeGreaterThanOrEqual(2);
-      }
-    } else {
-      for (const w of words) expect(NEON).toContain(w.color);
-      expect(new Set(words.map((w) => w.color)).size).toBeGreaterThanOrEqual(3);
-    }
+    for (const w of words) { expect(w.color).toBe(WHITE); expect(w.shadow).toBe('none'); }
   });
 }
 
@@ -95,9 +84,9 @@ function luminance([r, g, b]) {
 }
 const contrast = (a, b) => { const [x, y] = [luminance(a), luminance(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
 
-for (const style of ['white', 'neon', 'glow']) {
+for (const style of ['white']) {
   test(`the ${style} title contrasts with the brightest pixel behind it`, async ({ page }) => {
-    await openPage(page, `/?title=${style}`);
+    await openPage(page);
     await page.evaluate(() => document.fonts.ready);
     await page.locator('#collage img[src$=".jpg"]').evaluateAll((is) => Promise.all(is.map((i) => i.decode())));
     const words = await page.locator('#collage h1 .title-word').evaluateAll((ws) => ws.map((w) => {
@@ -125,7 +114,7 @@ for (const style of ['white', 'neon', 'glow']) {
     }
     console.log(`${style} title, worst contrast at ${page.viewportSize().width}px: ${worst.toFixed(2)}:1`);
     // The title is large bold text (WCAG large text needs 3:1); white must clear 4.5:1 regardless.
-    expect(worst).toBeGreaterThanOrEqual(style === 'neon' ? 3 : 4.5);
+    expect(worst).toBeGreaterThanOrEqual(4.5);
   });
 }
 
@@ -139,4 +128,21 @@ test('the mark beside the title has no box and a transparent background', async 
   const svg = await (await request.get(await mark.evaluate((m) => m.src))).text();
   expect(svg).not.toMatch(/<rect\b/);
   expect((svg.match(/<polygon\b/g) || []).length).toBeGreaterThan(20);
+});
+
+// Ed, 2026-11-29: the mark and title sit at the top left of the collage, with
+// the dark gradient darkening from the top.
+test('the mark and title sit at the top left of the lead photo', async ({ page }) => {
+  await openPage(page);
+  const geo = await page.evaluate(() => {
+    const lead = document.querySelector('.collage-lead').getBoundingClientRect();
+    const t = document.querySelector('#collage h1').getBoundingClientRect();
+    const m = document.querySelector('#collage .collage-mark').getBoundingClientRect();
+    return { lead: [lead.left, lead.top, lead.width, lead.height], title: [t.left, t.top, t.bottom], mark: [m.left, m.top], bg: getComputedStyle(document.querySelector('.collage-title')).backgroundImage };
+  });
+  const [lx, ly, lw, lh] = geo.lead;
+  expect(geo.title[1] - ly, 'title near the top').toBeLessThan(lh * 0.3);
+  expect(geo.title[2] - ly, 'title in the upper half').toBeLessThan(lh * 0.5);
+  expect(geo.mark[0] - lx, 'mark at the left').toBeLessThan(lw * 0.3);
+  expect(geo.bg).toMatch(/linear-gradient\(rgba\(23, 33, 43/); // darkest at the top (default direction: to bottom)
 });

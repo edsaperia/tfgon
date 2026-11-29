@@ -124,3 +124,16 @@ test('no community is marked as emerging, and there is no legend', async ({ page
     expect(label, name).not.toMatch(/emerging/i);
   }
 });
+
+// Ed, 2026-11-29: one organiser is labelled "Organiser", with the name as plain
+// text and no list; two or more are "Organisers", as a list.
+test('one organiser reads "Organiser" with no list; two read "Organisers" as a list', async ({ page }) => {
+  await openPage(page, '/#directory');
+  const scotland = page.locator('#community-tech-for-good-scotland-body');
+  await expect(scotland.locator('dt')).toContainText(['Organiser']);
+  await expect(scotland.locator('dt', { hasText: /^Organisers$/ })).toHaveCount(0);
+  await expect(scotland.locator('dt:text-is("Organiser") + dd')).toHaveText('Ross McCulloch');
+  await expect(scotland.locator('li')).toHaveCount(0);
+  const southWest = page.locator('#community-tech4good-south-west-body');
+  await expect(southWest.locator('dt:text-is("Organisers") + dd li')).toHaveText(['Annie Legge', 'Ed Howarth']);
+});

@@ -7,19 +7,38 @@ test('events are split into upcoming and past, newest first, on 27 November 2026
   await page.clock.setFixedTime(new Date('2026-11-27T12:00:00'));
   await openPage(page, '/#events');
   await expect(page.locator('#events-upcoming .event')).toHaveText([
-    /^Q2 2027\s*2027 Annual Retreat$/,
+    /^Q2 2027\s*2027 Annual Retreat \(Bristol\)$/,
     /^3 March 2027\s*Quarterly Online Meeting$/,
   ]);
   await expect(page.locator('#events-past .event')).toHaveText([
     /^25 November 2026\s*Quarterly Online Meeting$/,
     /^10 November 2026\s*Organising Tools Workshop$/,
     /^2 September 2026\s*Quarterly Online Meeting$/,
-    /^18–19 May 2026\s*2026 Annual Retreat$/,
+    /^18–19 May 2026\s*2026 Annual Retreat \(Newcastle\)$/,
   ]);
 });
 
 test('a quarter-only meeting stays upcoming until its quarter ends', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2027-06-30T12:00:00'));
   await openPage(page, '/#events');
-  await expect(page.locator('#events-upcoming .event')).toHaveText([/^Q2 2027\s*2027 Annual Retreat$/]);
+  await expect(page.locator('#events-upcoming .event')).toHaveText([/^Q2 2027\s*2027 Annual Retreat \(Bristol\)$/]);
+});
+
+// Ed, 2026-11-29: on 29 November 2026 the upcoming list holds exactly the
+// Bristol retreat and the 3 March quarterly; Past Events holds the other four.
+test('on 29 November 2026, upcoming and past hold exactly these events', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-11-29T12:00:00'));
+  await openPage(page, '/#past-events');
+  const read = (sel) => page.locator(sel).evaluateAll((es) => es.map((e) => [
+    e.querySelector('.event-date').textContent.trim(), e.querySelector('.event-title').textContent.trim()]));
+  expect(await read('#events-upcoming .event')).toEqual([
+    ['Q2 2027', '2027 Annual Retreat (Bristol)'],
+    ['3 March 2027', 'Quarterly Online Meeting'],
+  ]);
+  expect(await read('#events-past .event')).toEqual([
+    ['25 November 2026', 'Quarterly Online Meeting'],
+    ['10 November 2026', 'Organising Tools Workshop'],
+    ['2 September 2026', 'Quarterly Online Meeting'],
+    ['18–19 May 2026', '2026 Annual Retreat (Newcastle)'],
+  ]);
 });

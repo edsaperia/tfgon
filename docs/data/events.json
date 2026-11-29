@@ -1,11 +1,11 @@
 {
   "_about": "The network's own meetings (TFGON events). One entry per meeting: its 'name' and its date. Give the date as 'start' (YYYY-MM-DD) and, for a meeting over several days, 'end'; or, when only the quarter is known, as 'quarter' (YYYY-Qn, for example 2027-Q2) and no 'start'. The page shows only the date and the name, newest first. A meeting is upcoming until the day after it ends; a quarter-only meeting until its quarter ends. Never put a meeting link here: this file is public.",
   "events": [
-    { "name": "2027 Annual Retreat", "quarter": "2027-Q2" },
+    { "name": "2027 Annual Retreat (Bristol)", "quarter": "2027-Q2" },
     { "name": "Quarterly Online Meeting", "start": "2027-03-03" },
     { "name": "Quarterly Online Meeting", "start": "2026-11-25" },
     { "name": "Organising Tools Workshop", "start": "2026-11-10" },
     { "name": "Quarterly Online Meeting", "start": "2026-09-02" },
-    { "name": "2026 Annual Retreat", "start": "2026-05-18", "end": "2026-05-19" }
+    { "name": "2026 Annual Retreat (Newcastle)", "start": "2026-05-18", "end": "2026-05-19" }
   ]
 }

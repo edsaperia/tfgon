@@ -12,8 +12,6 @@
   <link rel="preload" href="fonts/outfit-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/outfit-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/site.css">
-  <!-- TEMPORARY, for Ed to compare the three title styles (?title=white|neon|glow); removed once he picks. -->
-  <script>(function () { var t = new URLSearchParams(location.search).get('title'); document.documentElement.setAttribute('data-title', ['white', 'neon', 'glow'].indexOf(t) !== -1 ? t : 'glow'); })();</script>
   <script src="js/config.js" defer></script>
   <script src="js/site.js" defer></script>
 </head>
@@ -48,50 +46,20 @@
       </blockquote>
     </section>
 
-    <section class="fold" id="events" aria-labelledby="events-heading">
-      <h2 class="fold-heading" id="events-heading"><button type="button" class="fold-toggle" aria-expanded="true" aria-controls="events-body">TFGON events</button></h2>
-      <div class="fold-body" id="events-body">
-          <h3>Upcoming</h3>
-          <ul class="event-list" id="events-upcoming"><li class="loading">Loading events…</li></ul>
-          <h3>Past</h3>
+    <section class="section" id="events" aria-labelledby="events-heading">
+      <h2 class="section-heading" id="events-heading">Upcoming Events</h2>
+      <ul class="event-list" id="events-upcoming"><li class="loading">Loading events…</li></ul>
+      <section class="past-events" id="past-events" aria-labelledby="past-events-heading">
+        <h3 class="fold-heading" id="past-events-heading"><button type="button" class="fold-toggle" aria-expanded="false" aria-controls="past-events-body">Past Events</button></h3>
+        <div class="fold-body" id="past-events-body">
           <ul class="event-list event-list-past" id="events-past"></ul>
-      </div>
+        </div>
+      </section>
     </section>
 
-    <section class="fold" id="join" aria-labelledby="join-heading">
-      <h2 class="fold-heading" id="join-heading"><button type="button" class="fold-toggle" aria-expanded="true" aria-controls="join-body">Join the network</button></h2>
-      <div class="fold-body" id="join-body">
-            <p>The network is for people who run tech-for-good communities in the UK. If you run a community and would like to be part of it, you can apply:</p>
-
-        <form class="apply" id="apply-form" novalidate>
-          <h3 id="apply-heading">Apply to join</h3>
-          <div class="field">
-            <label for="apply-name">Your name</label>
-            <input id="apply-name" name="name" type="text" autocomplete="name" required>
-          </div>
-          <div class="field">
-            <label for="apply-email">Email address</label>
-            <span class="hint" id="apply-email-hint">We’ll use this to reply to you.</span>
-            <input id="apply-email" name="email" type="email" autocomplete="email" aria-describedby="apply-email-hint" required>
-          </div>
-          <div class="field">
-            <label for="apply-links">Links to tech-for-good events you’ve organised</label>
-            <span class="hint" id="apply-links-hint">e.g. event page, meetup group, etc.</span>
-            <textarea id="apply-links" name="eventLinks" rows="3" inputmode="url" placeholder="https://" aria-describedby="apply-links-hint" required></textarea>
-          </div>
-          <div class="trap" aria-hidden="true">
-            <label for="apply-website">Leave this empty</label>
-            <input id="apply-website" name="website" type="text" tabindex="-1" autocomplete="off">
-          </div>
-          <button type="submit" class="button-primary">Send application</button>
-          <div class="form-status" id="apply-status" role="status" aria-live="polite" tabindex="-1"></div>
-        </form>
-      </div>
-    </section>
-
-    <section class="fold" id="directory" aria-labelledby="directory-heading">
-      <h2 class="fold-heading" id="directory-heading"><button type="button" class="fold-toggle" aria-expanded="true" aria-controls="directory-body">Directory</button></h2>
-      <div class="fold-body" id="directory-body">
+    <section class="section" id="directory" aria-labelledby="directory-heading">
+      <h2 class="section-heading" id="directory-heading">Directory</h2>
+      <div class="section-body">
         <div class="directory-layout">
           <div class="map" id="map">
             <!-- map:start -->
@@ -136,11 +104,42 @@
         </div>
 
         <section class="past" aria-labelledby="past-heading">
-          <h3 class="fold-heading" id="past-heading"><button type="button" class="fold-toggle" aria-expanded="true" aria-controls="past-body">Communities that helped build the network</button></h3>
+          <h3 class="fold-heading" id="past-heading"><button type="button" class="fold-toggle" aria-expanded="false" aria-controls="past-body">Communities that helped build the network</button></h3>
           <div class="fold-body" id="past-body">
             <ul class="past-list" id="past-list"></ul>
           </div>
         </section>
+      </div>
+    </section>
+
+    <section class="section" id="join" aria-labelledby="join-heading">
+      <h2 class="section-heading" id="join-heading">Join the network</h2>
+      <div class="section-body">
+            <p>The network is for people who run tech-for-good communities in the UK. If you run a community and would like to be part of it, you can apply:</p>
+
+        <form class="apply" id="apply-form" novalidate>
+          <h3 id="apply-heading">Apply to join</h3>
+          <div class="field">
+            <label for="apply-name">Your name</label>
+            <input id="apply-name" name="name" type="text" autocomplete="name" required>
+          </div>
+          <div class="field">
+            <label for="apply-email">Email address</label>
+            <span class="hint" id="apply-email-hint">We’ll use this to reply to you.</span>
+            <input id="apply-email" name="email" type="email" autocomplete="email" aria-describedby="apply-email-hint" required>
+          </div>
+          <div class="field">
+            <label for="apply-links">Links to tech-for-good events you’ve organised</label>
+            <span class="hint" id="apply-links-hint">e.g. event page, meetup group, etc.</span>
+            <textarea id="apply-links" name="eventLinks" rows="3" inputmode="url" placeholder="https://" aria-describedby="apply-links-hint" required></textarea>
+          </div>
+          <div class="trap" aria-hidden="true">
+            <label for="apply-website">Leave this empty</label>
+            <input id="apply-website" name="website" type="text" tabindex="-1" autocomplete="off">
+          </div>
+          <button type="submit" class="button-primary">Send application</button>
+          <div class="form-status" id="apply-status" role="status" aria-live="polite" tabindex="-1"></div>
+        </form>
       </div>
     </section>
 

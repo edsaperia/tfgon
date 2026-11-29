@@ -5,7 +5,7 @@
   'use strict';
 
   var config = window.TFGON_CONFIG || {};
-  var OPEN_AT_START = []; // every folding section starts folded; the intro does not fold
+  var OPEN_AT_START = []; // every fold starts folded: Past Events, each directory entry, the past communities
 
   // --- Small helpers -------------------------------------------------------
 
@@ -50,12 +50,7 @@
     else body.setAttribute('hidden', '');
     var entry = toggle.closest('.community');
     if (entry) {
-      // One community open at a time, so the leader lines never cross.
-      if (open) {
-        document.querySelectorAll('.community.is-open').forEach(function (other) {
-          if (other !== entry) setOpen(other.querySelector('.fold-toggle'), false);
-        });
-      }
+      // Several entries may be open at once (Ed, 2026-11-29, question 47 b).
       entry.classList.toggle('is-open', open);
       var pin = document.querySelector('.pin[aria-controls="' + body.id + '"]');
       if (pin) pin.setAttribute('aria-expanded', String(open));
@@ -85,7 +80,7 @@
     }
     // A section's or entry's own body opens too.
     var ownToggle = target.querySelector('.fold-toggle');
-    if (ownToggle && ownToggle.closest('.fold, .community, .past') === target) setOpen(ownToggle, true);
+    if (ownToggle && ownToggle.closest('.past-events, .community, .past') === target) setOpen(ownToggle, true);
     if (!options || options.scroll !== false) target.scrollIntoView({ block: 'start' });
     return true;
   }
@@ -183,12 +178,20 @@
     return items.slice(0, -1).join(', ') + ' and ' + items[items.length - 1];
   }
 
-  function organiserNode(person) {
+  function organiserParts(person) {
     var parts = [];
     if (person.photo) parts.push(el('img', { src: person.photo, alt: '', width: '40', height: '40', className: 'organiser-photo' }));
     parts.push(person.name);
     if (person.email) parts.push(' (', el('a', { href: 'mailto:' + person.email, text: person.email }), ')');
-    return el('li', {}, parts);
+    return parts;
+  }
+
+  // One organiser: "Organiser" and the name as plain text. Two or more:
+  // "Organisers" and a list (Ed, 2026-11-29).
+  function organisersFact(people) {
+    if (!people.length) return ['Organisers', tbc('Not yet named')];
+    if (people.length === 1) return ['Organiser', el('span', {}, organiserParts(people[0]))];
+    return ['Organisers', el('ul', { className: 'organisers' }, people.map(function (p) { return el('li', {}, organiserParts(p)); }))];
   }
 
   function entryFor(community) {
@@ -201,9 +204,7 @@
       ['Region', document.createTextNode(community.region)],
       community.runBy ? ['Run by', document.createTextNode(community.runBy)] : null,
       ['Website', community.website ? link(community.website) : tbc()],
-      ['Organisers', community.organisers.length
-        ? el('ul', { className: 'organisers' }, community.organisers.map(organiserNode))
-        : tbc('Not yet named')]
+      organisersFact(community.organisers)
     ].filter(Boolean);
     var dl = el('dl', { className: 'entry-facts' });
     facts.forEach(function (fact) { dl.append(el('dt', { text: fact[0] }), el('dd', {}, [fact[1]])); });
