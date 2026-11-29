@@ -8,5 +8,5 @@ Photos of the old site's members are in `../old-site/photos/`.
 
 ## Added 2026-11-29 ("found more old photos", Ed)
 - `members-library-gates.jpg`: about twelve members standing in front of tall decorative iron gates outside a stone library building (it looks like Manchester Central Library).
-- `members-studio-group.jpg`: a large group of about thirty, sitting and standing on sofas and a rug, all pointing at each other, under a "4th Floor Studio" sign.
+- `members-studio-group.jpg`: a large group of about thirty, sitting and standing on sofas and a rug under a "4th Floor Studio" sign, smiling at the camera. Ed replaced the earlier version, in which everyone pointed at each other, on 2026-11-29 (the old one is in git history).
 - `thirdsectorlab-event.jpg`: an audience on tiered seating at an event, with a ThirdSectorLab banner (Tech for Good Scotland's organiser).
