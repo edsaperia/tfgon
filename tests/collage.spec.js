@@ -165,3 +165,19 @@ test('the band behind the title is solid with a hard edge, and holds every lette
   expect(band.bottom - band.textBottom, 'clear space below the lowest letter').toBeGreaterThanOrEqual(8);
   expect(band.right).toBeGreaterThanOrEqual(band.textRight);
 });
+
+// Ed, 2026-11-29 (question 48 a): on a phone the Tyne Bridge photo zooms into
+// the group, trimming the pavement at the bottom, with every head still below
+// the title band.
+test('on a phone the Tyne Bridge photo is zoomed into the group', async ({ page }) => {
+  test.skip(page.viewportSize().width > 640, 'phone only');
+  await openPage(page);
+  const geo = await page.evaluate(() => {
+    const img = document.querySelector('.photo-tyne');
+    const m = new DOMMatrix(getComputedStyle(img).transform);
+    return { scale: m.a, band: document.querySelector('.collage-title').getBoundingClientRect().bottom, lead: document.querySelector('.collage-lead').getBoundingClientRect() };
+  });
+  expect(geo.scale).toBeGreaterThanOrEqual(1.25);
+  // the band leaves most of the photo clear
+  expect(geo.band - geo.lead.top).toBeLessThan(geo.lead.height * 0.45);
+});

@@ -140,7 +140,9 @@ h3 { font-size: 1.15rem; margin: 1.6em 0 0.5em; }
   .photo-street  { grid-column: 1; grid-row: 4; }
   .photo-thirdsectorlab { grid-column: 2; grid-row: 4; }
   .photo-library { grid-column: 1 / span 2; grid-row: 5; object-position: 50% 50%; }
-  .photo-tyne    { object-position: 50% 0%; } /* the people sit low, clear of the title at the top */
+  /* Zoomed into the group (Ed, question 48 a): the pavement at the bottom is
+     trimmed, and the heads stay below the title band. */
+  .photo-tyne    { object-position: 50% 0%; transform: scale(1.3); transform-origin: 50% 45%; }
 }
 
 /* The title band: the mark and title at the top left of the lead photo, on a
