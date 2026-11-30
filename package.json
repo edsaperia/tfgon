@@ -6,7 +6,9 @@
     "test": "playwright test",
     "serve": "http-server docs -p 8080 -c-1 --silent",
     "build:map": "node scripts/build-logo-map.mjs",
-    "build:icons": "node scripts/build-icons.mjs"
+    "build:icons": "node scripts/build-icons.mjs",
+    "build:og": "node scripts/build-og-image.mjs",
+    "set-site-url": "node scripts/set-site-url.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
