@@ -126,6 +126,7 @@ test('no letter on one statement line touches a letter on the next', async ({ pa
     await page.evaluate((k) => {
       document.querySelectorAll('#intro .lockup .ln').forEach((l, j) => { l.style.visibility = j === k ? '' : 'hidden'; });
       document.querySelector('#intro .statement-mark').style.visibility = 'hidden'; // the mark above is not a line
+      document.querySelectorAll('#collage .tile').forEach((t) => { t.style.visibility = 'hidden'; }); // nor are the photos around it
     }, i);
     const shot = await page.screenshot({ clip, fullPage: true });
     const rows = await page.evaluate(async (b64) => {
@@ -142,7 +143,7 @@ test('no letter on one statement line touches a letter on the next', async ({ pa
     expect(rows.top, `ink found for line ${i + 1}`).toBeGreaterThanOrEqual(0);
     ink.push({ top: rows.top / s, bottom: rows.bottom / s });
   }
-  await page.evaluate(() => { document.querySelectorAll('#intro .lockup .ln').forEach((l) => { l.style.visibility = ''; }); document.querySelector('#intro .statement-mark').style.visibility = ''; });
+  await page.evaluate(() => { document.querySelectorAll('#intro .lockup .ln').forEach((l) => { l.style.visibility = ''; }); document.querySelector('#intro .statement-mark').style.visibility = ''; document.querySelectorAll('#collage .tile').forEach((t) => { t.style.visibility = ''; }); });
   const texts = await page.locator('#intro .lockup .ln').allTextContents();
   for (let i = 1; i < n; i++) {
     expect(ink[i].top - ink[i - 1].bottom, `"${texts[i - 1]}" / "${texts[i]}"`).toBeGreaterThanOrEqual(2);

@@ -18,21 +18,31 @@ test('the statement is a tile of the opening mosaic, with the mark, and the page
   await expect(page.locator('main #intro')).toHaveCount(0);
 });
 
-test('on desktop the statement sits beside the Tyne Bridge photo; on a phone it comes first', async ({ page }) => {
+// Ed, 2026-11-30: "Tyne bridge photo doesn't deserve to be six times larger
+// than the others... recompose the collage/statement/logo holistically."
+test('on desktop the statement sits in the middle of the mosaic, with photos either side', async ({ page }) => {
   await openPage(page);
   const g = await page.evaluate(() => {
-    const s = document.getElementById('intro').getBoundingClientRect();
-    const t = document.querySelector('.photo-tyne').parentElement.getBoundingClientRect(); // its tile (the photo is zoomed)
-    const photos = Array.from(document.querySelectorAll('#collage img[src$=".jpg"]')).map((i) => (i.classList.contains('photo-tyne') ? i.parentElement : i).getBoundingClientRect().top);
-    return { s: [s.left, s.top, s.right, s.bottom], t: [t.left, t.top, t.right], firstPhotoTop: Math.min(...photos) };
+    const r = (n) => n.getBoundingClientRect();
+    const s = r(document.getElementById('intro'));
+    const tiles = Array.from(document.querySelectorAll('#collage img[src$=".jpg"]')).map((i) => r(i.parentElement));
+    return { s: [s.left, s.top, s.right, s.bottom], tiles: tiles.map((t) => [t.left, t.top, t.right, t.bottom]) };
   });
-  if (isDesktop(page)) {
-    expect(g.s[0]).toBeLessThan(2); // the left edge of the page
-    expect(Math.abs(g.s[1] - g.t[1])).toBeLessThan(2); // same top
-    expect(g.t[0]).toBeGreaterThanOrEqual(g.s[2] - 1); // to its right
+  if (page.viewportSize().width >= 900) {
+    const left = g.tiles.filter((t) => t[2] <= g.s[0] + 1 && t[1] < g.s[3]);
+    const right = g.tiles.filter((t) => t[0] >= g.s[2] - 1 && t[1] < g.s[3]);
+    expect(left.length, 'photos to the left').toBeGreaterThanOrEqual(2);
+    expect(right.length, 'photos to the right').toBeGreaterThanOrEqual(2);
   } else {
-    expect(g.firstPhotoTop).toBeGreaterThanOrEqual(g.s[3] - 1); // every photo below it
+    for (const t of g.tiles) expect(t[1]).toBeGreaterThanOrEqual(g.s[3] - 1); // phone: every photo below it
   }
+});
+
+test('no photo is more than about twice the area of another', async ({ page }) => {
+  await openPage(page);
+  const areas = await page.locator('#collage img[src$=".jpg"]').evaluateAll((is) => is.map((i) => { const r = i.parentElement.getBoundingClientRect(); return r.width * r.height; }));
+  expect(areas.length).toBe(7);
+  expect(Math.max(...areas) / Math.min(...areas)).toBeLessThanOrEqual(2.3);
 });
 
 test('below the mosaic, every section shares one centred column and one left edge', async ({ page }) => {
