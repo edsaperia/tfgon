@@ -45,7 +45,8 @@ test('the only italic text is the statement\'s three actions', async ({ page }) 
   await openPage(page);
   await openEverything(page);
   const italic = await page.locator('body *').evaluateAll((nodes) => nodes
-    .filter((n) => n.children.length === 0 && n.textContent.trim() && getComputedStyle(n).fontStyle !== 'normal')
+    // elements with text of their own (not only inside children), set in italic
+    .filter((n) => Array.from(n.childNodes).some((c) => c.nodeType === 3 && c.textContent.trim()) && getComputedStyle(n).fontStyle !== 'normal')
     .map((n) => n.textContent.trim()));
   expect(italic).toEqual(['to share knowledge,', 'strengthen existing networks,', 'and support new ones']);
 });
