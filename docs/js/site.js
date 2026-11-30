@@ -339,6 +339,36 @@
     scheduleLeaderLines();
   }
 
+  // --- The statement: every line the same width -----------------------------
+  // Each line is sized so its glyphs span the statement's width exactly.
+
+  function fitStatement() {
+    var block = document.querySelector('#intro .lockup');
+    if (!block) return;
+    var width = block.getBoundingClientRect().width;
+    if (!width) return;
+    block.querySelectorAll('.ln').forEach(function (line) {
+      line.style.fontSize = '100px';
+      var range = document.createRange();
+      range.selectNodeContents(line);
+      var size = 100 * width / range.getBoundingClientRect().width;
+      line.style.fontSize = size + 'px';
+      // letter-spacing is in em, so measure once more and correct
+      size = size * width / range.getBoundingClientRect().width;
+      line.style.fontSize = size + 'px';
+    });
+  }
+
+  function setUpStatement() {
+    var block = document.querySelector('#intro .lockup');
+    if (!block) return;
+    fitStatement();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitStatement);
+    if (document.fonts && document.fonts.load) document.fonts.load('italic 20px "Instrument Serif"').then(fitStatement, function () {});
+    if (window.ResizeObserver) new ResizeObserver(fitStatement).observe(block);
+    else window.addEventListener('resize', fitStatement);
+  }
+
   // --- Application form ----------------------------------------------------
 
   function setUpForm() {
@@ -446,6 +476,7 @@
   // --- Start ---------------------------------------------------------------
 
   document.querySelectorAll('.fold-toggle').forEach(setUpFold);
+  setUpStatement();
   setUpForm();
 
   function loadJson(path) {

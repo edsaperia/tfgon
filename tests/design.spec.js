@@ -33,18 +33,21 @@ test('the page sets its words in Outfit, loaded from its own origin', async ({ p
   expect(fontResponses.length).toBeGreaterThan(0);
   for (const r of fontResponses) {
     expect(new URL(r.url()).origin).toBe(new URL(baseURL).origin);
-    expect(r.url()).toMatch(/\/fonts\/outfit-latin-(400|700)-normal\.woff2$/);
+    // Outfit, plus Instrument Serif italic for the statement (Ed, 2026-11-30, question 60 c).
+    expect(r.url()).toMatch(/\/fonts\/(outfit-latin-(400|700)-normal|instrument-serif-latin-400-italic)\.woff2$/);
     expect(r.status()).toBe(200);
   }
 });
 
-test('the page has no italic text', async ({ page }) => {
+// Italic only in the statement's three action lines (Ed, 2026-11-30, question 60 c;
+// this test said "no italic text" until then).
+test('the only italic text is the statement\'s three actions', async ({ page }) => {
   await openPage(page);
   await openEverything(page);
   const italic = await page.locator('body *').evaluateAll((nodes) => nodes
-    .filter((n) => n.textContent.trim() && getComputedStyle(n).fontStyle !== 'normal')
-    .map((n) => n.tagName + ': ' + n.textContent.trim().slice(0, 40)));
-  expect(italic).toEqual([]);
+    .filter((n) => n.children.length === 0 && n.textContent.trim() && getComputedStyle(n).fontStyle !== 'normal')
+    .map((n) => n.textContent.trim()));
+  expect(italic).toEqual(['to share knowledge,', 'strengthen existing networks,', 'and support new ones']);
 });
 
 test('each browser-tab icon the page links to exists and loads', async ({ page, request }) => {

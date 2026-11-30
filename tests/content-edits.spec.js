@@ -69,39 +69,52 @@ test('the links box takes two links on two lines and sends both', async ({ page 
   expect(sent).toEqual({ name: 'Sam Example', email: 'sam@example.org', eventLinks: ['https://example.org/one', 'https://example.org/two'] });
 });
 
-// Ed, 2026-11-29: the statement is the page's one big moment: large, centred,
-// a short measure, room above and below, the network's name in bold, and a
-// four-colour bar above it.
-test('the statement of purpose is large, centred, short in measure, with room around it', async ({ page }) => {
+// Ed, 2026-11-30 (question 60 c): the statement is nine lines, each set to
+// the same width by varying size, weight and italic: the name bold, the three
+// actions in serif italic, the opening and closing clauses regular. It still
+// reads as one sentence. (Replaces the large, centred layout of 2026-11-29.)
+const LINES = [
+  ['Tech for Good', 'bold'], ['Organisers Network UK', 'bold'],
+  ['brings together people running', 'regular'], ['tech for good communities', 'regular'],
+  ['to share knowledge,', 'italic'], ['strengthen existing networks,', 'italic'], ['and support new ones', 'italic'],
+  ['so the movement can have', 'regular'], ['real, lasting impact.', 'regular'],
+];
+test('the statement is nine lines of one width, in bold, regular and serif italic', async ({ page }) => {
   await openPage(page);
-  const geo = await page.evaluate(() => {
-    const q = document.querySelector('#intro blockquote');
-    const p = q.querySelector('p');
-    const ps = getComputedStyle(p);
-    const zero = document.createElement('span'); zero.textContent = '0'; zero.style.font = ps.font; document.body.appendChild(zero);
-    const ch = zero.getBoundingClientRect().width; zero.remove();
-    const r = p.getBoundingClientRect(); const main = document.querySelector('main').getBoundingClientRect();
-    const collage = document.getElementById('collage').getBoundingClientRect();
-    const events = document.getElementById('events').getBoundingClientRect();
-    const bar = getComputedStyle(q, '::before');
-    return {
-      size: parseFloat(ps.fontSize), body: parseFloat(getComputedStyle(document.body).fontSize), weight: ps.fontWeight,
-      align: ps.textAlign, width: r.width, ch, leftGap: r.left - main.left, rightGap: main.right - r.right,
-      above: r.top - collage.bottom, below: events.top - r.bottom,
-      strong: (p.querySelector('strong') || {}).textContent,
-      bar: { content: bar.content, width: parseFloat(bar.width), height: parseFloat(bar.height), image: bar.backgroundImage },
-    };
+  await page.evaluate(() => document.fonts.ready);
+  const info = await page.evaluate(() => {
+    const q = document.querySelector('#intro blockquote'); const p = q.querySelector('p');
+    const box = p.getBoundingClientRect();
+    const lines = Array.from(p.querySelectorAll('.ln')).map((l) => {
+      const r = document.createRange(); r.selectNodeContents(l); const g = r.getBoundingClientRect(); const s = getComputedStyle(l);
+      return { text: l.textContent, left: g.left, width: g.width, weight: s.fontWeight, style: s.fontStyle, family: s.fontFamily.split(',')[0].replace(/["']/g, '').trim(), size: parseFloat(s.fontSize) };
+    });
+    return { box: { left: box.left, width: box.width }, lines, text: p.textContent.replace(/\s+/g, ' ').trim(), align: getComputedStyle(p).textAlign };
   });
-  expect(geo.align).toBe('center');
-  expect(Math.abs(geo.leftGap - geo.rightGap), 'centred in the page').toBeLessThan(2);
-  expect(geo.strong).toBe('Tech for Good Organisers Network UK');
-  expect(geo.weight).toBe('400');
-  expect(geo.bar.content).not.toBe('none');
-  for (const c of ['rgb(255, 46, 136)', 'rgb(255, 228, 31)', 'rgb(34, 242, 160)', 'rgb(30, 190, 255)']) expect(geo.bar.image).toContain(c);
-  if (page.viewportSize().width >= 900) {
-    expect(geo.size / geo.body).toBeGreaterThanOrEqual(1.5);
-    expect(geo.width / geo.ch, 'about 32 characters at most').toBeLessThanOrEqual(32);
-    expect(geo.above).toBeGreaterThanOrEqual(80);
-    expect(geo.below).toBeGreaterThanOrEqual(80);
-  }
+  expect(info.text).toBe('Tech for Good Organisers Network UK brings together people running tech for good communities to share knowledge, strengthen existing networks, and support new ones so the movement can have real, lasting impact.');
+  expect(info.lines.map((l) => l.text)).toEqual(LINES.map((l) => l[0]));
+  info.lines.forEach((l, i) => {
+    const voice = LINES[i][1];
+    if (voice === 'bold') { expect(l.weight).toBe('700'); expect(l.family).toBe('Outfit'); expect(l.style).toBe('normal'); }
+    if (voice === 'regular') { expect(l.weight).toBe('400'); expect(l.family).toBe('Outfit'); expect(l.style).toBe('normal'); }
+    if (voice === 'italic') { expect(l.family).toBe('Instrument Serif'); expect(l.style).toBe('italic'); }
+    expect(Math.abs(l.left - info.box.left), `${l.text}: left edge`).toBeLessThanOrEqual(2);
+    expect(Math.abs(l.width - info.box.width), `${l.text}: width`).toBeLessThanOrEqual(2);
+  });
+  // left-aligned, not centred, and the sizes really vary
+  expect(info.align).not.toBe('center');
+  expect(Math.max(...info.lines.map((l) => l.size)) / Math.min(...info.lines.map((l) => l.size))).toBeGreaterThan(1.5);
+});
+
+test('the statement still fits its width after the window is resized', async ({ page }) => {
+  await openPage(page);
+  await page.evaluate(() => document.fonts.ready);
+  await page.setViewportSize({ width: 900, height: 800 });
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  const widths = await page.evaluate(() => {
+    const p = document.querySelector('#intro blockquote p'); const w = p.getBoundingClientRect().width;
+    return Array.from(p.querySelectorAll('.ln')).map((l) => { const r = document.createRange(); r.selectNodeContents(l); return r.getBoundingClientRect().width - w; });
+  });
+  expect(widths.length).toBe(9);
+  for (const d of widths) expect(Math.abs(d)).toBeLessThanOrEqual(2);
 });
