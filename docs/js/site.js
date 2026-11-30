@@ -364,6 +364,7 @@
       line.style.fontSize = '100px';
       var range = document.createRange();
       range.selectNodeContents(line);
+      line.style.transform = '';
       var size = 100;
       // Text does not scale perfectly evenly (hinting, letter-spacing in em),
       // so correct a few times until the line is within half a pixel.
@@ -372,6 +373,13 @@
         if (Math.abs(w - width) < 0.5) break;
         size = size * width / w;
         line.style.fontSize = size + 'px';
+      }
+      // Some renderers place letters on whole pixels, so the width moves in
+      // steps; a last, tiny horizontal scale closes the gap exactly.
+      var rest = range.getBoundingClientRect().width;
+      if (rest && Math.abs(rest - width) >= 0.5) {
+        line.style.transformOrigin = '0 50%';
+        line.style.transform = 'scaleX(' + (width / rest) + ')';
       }
     });
     keepRevealedInView();
