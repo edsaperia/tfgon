@@ -364,11 +364,15 @@
       line.style.fontSize = '100px';
       var range = document.createRange();
       range.selectNodeContents(line);
-      var size = 100 * width / range.getBoundingClientRect().width;
-      line.style.fontSize = size + 'px';
-      // letter-spacing is in em, so measure once more and correct
-      size = size * width / range.getBoundingClientRect().width;
-      line.style.fontSize = size + 'px';
+      var size = 100;
+      // Text does not scale perfectly evenly (hinting, letter-spacing in em),
+      // so correct a few times until the line is within half a pixel.
+      for (var i = 0; i < 6; i++) {
+        var w = range.getBoundingClientRect().width;
+        if (Math.abs(w - width) < 0.5) break;
+        size = size * width / w;
+        line.style.fontSize = size + 'px';
+      }
     });
     keepRevealedInView();
   }

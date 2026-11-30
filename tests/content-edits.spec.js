@@ -81,7 +81,8 @@ const LINES = [
 ];
 test('the statement is nine lines of one width, in bold, regular and serif italic', async ({ page }) => {
   await openPage(page);
-  await page.evaluate(() => document.fonts.ready);
+  await page.evaluate(() => document.fonts.load('italic 20px "Instrument Serif"').then(() => document.fonts.ready));
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
   const info = await page.evaluate(() => {
     const q = document.querySelector('#intro blockquote'); const p = q.querySelector('p');
     const box = p.getBoundingClientRect();
@@ -108,7 +109,7 @@ test('the statement is nine lines of one width, in bold, regular and serif itali
 
 test('the statement still fits its width after the window is resized', async ({ page }) => {
   await openPage(page);
-  await page.evaluate(() => document.fonts.ready);
+  await page.evaluate(() => document.fonts.load('italic 20px "Instrument Serif"').then(() => document.fonts.ready));
   await page.setViewportSize({ width: 900, height: 800 });
   await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
   const widths = await page.evaluate(() => {
