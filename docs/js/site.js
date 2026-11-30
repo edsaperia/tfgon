@@ -400,18 +400,22 @@
   function inkOf(ctx, text, font, size) {
     ctx.font = font;
     var m = ctx.measureText(text);
-    var pad = Math.ceil(size * 0.6), w = Math.ceil(m.width) + 2 * pad, h = Math.ceil(size * 2.2);
+    // drawn at the screen's own pixel density, so a phone is measured as finely as it is shown
+    var r = Math.max(1, Math.min(4, window.devicePixelRatio || 1));
+    var pad = Math.ceil(size * 0.6), w = Math.ceil((m.width + 2 * pad) * r), h = Math.ceil(size * 2.2 * r);
     if (!w || !h) return { size: size, ascent: m.actualBoundingBoxAscent, descent: m.actualBoundingBoxDescent };
     inkCanvas.width = w; inkCanvas.height = h;
+    ctx.setTransform(r, 0, 0, r, 0, 0);
     ctx.font = font; ctx.fillStyle = '#000'; ctx.textBaseline = 'alphabetic';
     var base = Math.round(size * 1.3);
     ctx.fillText(text, pad, base);
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
     var data = ctx.getImageData(0, 0, w, h).data, top = -1, bottom = -1;
     for (var y = 0; y < h; y++) {
       for (var x = 0; x < w; x++) { if (data[(y * w + x) * 4 + 3] >= 128) { if (top < 0) top = y; bottom = y; break; } }
     }
     if (top < 0) return { size: size, ascent: m.actualBoundingBoxAscent, descent: m.actualBoundingBoxDescent };
-    return { size: size, ascent: base - top, descent: bottom + 1 - base };
+    return { size: size, ascent: base - top / r, descent: (bottom + 1) / r - base };
   }
   function spaceStatementLines(block) {
     var lines = Array.prototype.slice.call(block.querySelectorAll('.ln'));
