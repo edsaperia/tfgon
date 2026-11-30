@@ -10,8 +10,8 @@ test('the intro has no fold button and is always shown', async ({ page }) => {
   await expect(intro.locator('.fold-toggle')).toHaveCount(0);
   await expect(intro.locator('h2')).toHaveCount(0);
   await expect(intro.locator('blockquote')).toHaveText('Tech for Good Organisers Network UK brings together people running tech for good communities to share knowledge, strengthen existing networks, and support new ones so the movement can have real, lasting impact.');
-  // The Tyne Bridge photo moved into the opening collage (Ed, 2026-11-29); collage.spec.js checks it there.
-  await expect(intro.locator('img')).toHaveCount(0);
+  // Its only image is the mark (Ed, 2026-11-30: the statement is a tile of the mosaic).
+  await expect(intro.locator('img')).toHaveCount(1);
 });
 
 test('the events list is exactly these ten, date and name only, in this order', async ({ page }) => {
@@ -96,16 +96,16 @@ test('the statement still fits its width after the window is resized', async ({ 
 });
 
 // Ed, 2026-11-30: "text block should be in the middle, and a bit smaller."
-test('the statement block is centred in the page and at most 32rem wide', async ({ page }) => {
+// Since the statement became a tile of the mosaic, it is centred in its tile.
+test('the statement block is centred in its tile and at most 32rem wide', async ({ page }) => {
   await openPage(page);
   const g = await page.evaluate(() => {
-    const p = document.querySelector('#intro .lockup').getBoundingClientRect();
-    const m = document.querySelector('main'); const ms = getComputedStyle(m); const mr = m.getBoundingClientRect();
-    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
-    return { left: p.left - (mr.left + parseFloat(ms.paddingLeft)), right: (mr.right - parseFloat(ms.paddingRight)) - p.right, width: p.width, rem };
+    const t = document.getElementById('intro'); const ts = getComputedStyle(t); const tr = t.getBoundingClientRect();
+    const p = t.querySelector('.lockup').getBoundingClientRect();
+    return { left: p.left - (tr.left + parseFloat(ts.paddingLeft)), right: (tr.right - parseFloat(ts.paddingRight)) - p.right, width: p.width };
   });
   expect(Math.abs(g.left - g.right), 'centred').toBeLessThanOrEqual(2);
-  expect(g.width).toBeLessThanOrEqual(32 * g.rem + 0.5);
+  expect(g.width).toBeLessThanOrEqual(32 * 16 + 0.5);
 });
 
 // Ed, 2026-11-30: "also do something about these letters colliding." For each
@@ -123,7 +123,10 @@ test('no letter on one statement line touches a letter on the next', async ({ pa
   expect(n).toBe(9);
   const ink = [];
   for (let i = 0; i < n; i++) {
-    await page.evaluate((k) => document.querySelectorAll('#intro .lockup .ln').forEach((l, j) => { l.style.visibility = j === k ? '' : 'hidden'; }), i);
+    await page.evaluate((k) => {
+      document.querySelectorAll('#intro .lockup .ln').forEach((l, j) => { l.style.visibility = j === k ? '' : 'hidden'; });
+      document.querySelector('#intro .statement-mark').style.visibility = 'hidden'; // the mark above is not a line
+    }, i);
     const shot = await page.screenshot({ clip, fullPage: true });
     const rows = await page.evaluate(async (b64) => {
       const img = new Image(); img.src = 'data:image/png;base64,' + b64; await img.decode();
@@ -139,7 +142,7 @@ test('no letter on one statement line touches a letter on the next', async ({ pa
     expect(rows.top, `ink found for line ${i + 1}`).toBeGreaterThanOrEqual(0);
     ink.push({ top: rows.top / s, bottom: rows.bottom / s });
   }
-  await page.evaluate(() => document.querySelectorAll('#intro .lockup .ln').forEach((l) => { l.style.visibility = ''; }));
+  await page.evaluate(() => { document.querySelectorAll('#intro .lockup .ln').forEach((l) => { l.style.visibility = ''; }); document.querySelector('#intro .statement-mark').style.visibility = ''; });
   const texts = await page.locator('#intro .lockup .ln').allTextContents();
   for (let i = 1; i < n; i++) {
     expect(ink[i].top - ink[i - 1].bottom, `"${texts[i - 1]}" / "${texts[i]}"`).toBeGreaterThanOrEqual(2);

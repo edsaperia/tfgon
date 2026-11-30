@@ -75,13 +75,11 @@ test('each browser-tab icon the page links to exists and loads', async ({ page, 
 // "the page background is dark throughout" in second-pass.spec.js (Ed's second
 // design pass made the whole page dark).
 
-// Ed removed the header and menu (2026-11-29): the mark now sits beside the
-// title over the opening collage.
-test('the mark is beside the title over the collage, and the placeholder is gone', async ({ page }) => {
+// The mark heads the statement tile of the mosaic (Ed, 2026-11-30).
+test('the mark heads the statement tile, and the placeholder is gone', async ({ page }) => {
   await openPage(page);
-  // Ed, 2026-11-29: the mark beside the title has no box and a transparent background.
-  await expect(page.locator('#collage img.collage-mark')).toHaveAttribute('src', 'img/mark-plain.svg');
-  await expect(page.locator('#collage h1')).toHaveText(/Tech for Good\s*Organisers Network/);
+  await expect(page.locator('#collage img.statement-mark')).toHaveAttribute('src', 'img/mark-plain.svg');
+  await expect(page.locator('h1')).toHaveText('Tech for Good Organisers Network');
   await expect(page.getByText('logo', { exact: true })).toHaveCount(0);
 });
 

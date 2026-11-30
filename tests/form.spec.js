@@ -23,13 +23,18 @@ async function setEndpoint(page, endpoint) {
 }
 
 test('the section is headed "Get in touch / Apply to join", and #contact leads to it', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' }); // jump, rather than scroll smoothly
   await openPage(page, '/#join');
   await expect(page.locator('#join > h2')).toHaveText(HEADING);
-  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('about:blank'); // a fresh page (a hash-only change would not reload)
   await openPage(page, '/#contact');
-  const top = await page.locator('#join').evaluate((n) => n.getBoundingClientRect().top);
-  expect(top).toBeGreaterThan(-2);
-  expect(top).toBeLessThan(page.viewportSize().height / 2);
+  const at = await page.locator('#join').evaluate((n) => ({
+    top: n.getBoundingClientRect().top,
+    // the last section cannot reach the top: the page has run out
+    atBottom: window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 1,
+  }));
+  expect(at.top).toBeGreaterThan(-2);
+  expect(Math.abs(at.top) < 2 || (at.atBottom && at.top < page.viewportSize().height), JSON.stringify(at)).toBe(true);
 });
 
 test('the fields are name, email, message, the join toggle, links (inside the toggle) and the trap', async ({ page }) => {

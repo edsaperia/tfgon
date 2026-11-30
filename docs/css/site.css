@@ -66,7 +66,7 @@
      same leading chevron slot, left empty where a box has no chevron. */
   --box-x: 1rem;      /* a box's left padding */
   --chev-w: 1.4rem;   /* the chevron slot (events and directory) */
-  --wrap: 68rem;
+  --wrap: 52rem; /* one column for everything below the mosaic (Ed, 2026-11-30) */
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -114,73 +114,63 @@ h3 { font-size: 1.15rem; margin: 1.6em 0 0.5em; }
 
 .tbc, .loading { color: var(--text-soft); }
 
-/* The opening collage: full bleed at the very top, the title over it ---- */
-/* Each photo is cropped by object-fit and a focal point (object-position),
+/* The opening mosaic: the statement is one of its tiles (Ed, 2026-11-30:
+   "combine the statement and the collage"), full bleed at the very top.
+   Each photo is cropped by object-fit and a focal point (object-position),
    so the files stay whole and a crop is one line to adjust. */
 
 .collage { position: relative; width: 100%; margin: 0; background: var(--sunken); }
-/* Desktop: a 4 x 3 mosaic. The Tyne Bridge photo leads (2 x 2, top left), with
-   the title over its upper part. The studio and library photos, both wide, sit
-   to its right, one above the other; the four others share the bottom row. */
+/* Desktop: the statement (left half) beside the Tyne Bridge photo; then the
+   studio and library photos side by side; then the four small ones. */
 .collage-grid {
   display: grid; gap: 3px;
   grid-template-columns: repeat(4, 1fr);
-  grid-template-rows: 1.2fr 1.1fr 0.7fr; /* the middle row about 1.9:1 across two columns, so the library group shows head to foot */
-  height: clamp(30rem, 90vh, 62vw);
+  grid-template-rows: auto 26vw 17vw;
 }
-.collage-lead { position: relative; grid-column: 1 / span 2; grid-row: 1 / span 2; min-width: 0; min-height: 0; overflow: hidden; }
+.collage-statement {
+  grid-column: 1 / span 2; grid-row: 1;
+  display: flex; flex-direction: column; justify-content: center;
+  padding: clamp(2.5rem, 5vw, 4.5rem) clamp(1.5rem, 4vw, 4rem);
+  background: var(--ink);
+}
+.statement-inner { width: 100%; max-width: 32rem; margin: 0 auto; } /* centred in its tile (Ed, 2026-11-30) */
+.statement-mark { width: clamp(44px, 4.5vw, 64px); height: auto; margin: 0 0 clamp(1.25rem, 2.5vw, 2rem); }
 .collage-photo { display: block; width: 100%; height: 100%; object-fit: cover; min-width: 0; min-height: 0; }
-.photo-tyne           { object-position: 50% 52%; transform: scale(1.5); transform-origin: 55% 43%; } /* zoomed into the group (Ed, 48 a) */
-.photo-studio         { grid-column: 3 / span 2; grid-row: 1; object-position: 50% 34%; } /* every head: the band 15-64% of the photo */
+.tile-tyne            { grid-column: 3 / span 2; grid-row: 1; overflow: hidden; min-height: 0; }
+.photo-tyne           { object-position: 55% 40%; transform: scale(1.3); transform-origin: 56% 38%; } /* zoomed into the group: no trousers (Ed, 48 a) */
+.photo-studio         { grid-column: 1 / span 2; grid-row: 2; object-position: 50% 34%; } /* every head: the band 15-64% of the photo */
 .photo-library        { grid-column: 3 / span 2; grid-row: 2; object-position: 50% 20%; } /* heads near the top: crop from the feet */
 .photo-dinner         { grid-column: 1; grid-row: 3; object-position: 40% 58%; }
 .photo-table          { grid-column: 2; grid-row: 3; object-position: 42% 64%; }
 .photo-street         { grid-column: 3; grid-row: 3; object-position: 42% 48%; }
 .photo-thirdsectorlab { grid-column: 4; grid-row: 3; object-position: 42% 48%; }
 @media (max-width: 40rem) {
-  /* A phone: the Tyne Bridge photo full width with the title, then the studio
-     group full width, the four others two by two, and the library row full width. */
-  .collage-grid { grid-template-columns: 1fr 1fr; grid-template-rows: 64vw 62vw 40vw 40vw 53vw; height: auto; }
-  .collage-lead { grid-column: 1 / span 2; grid-row: 1; }
-  .photo-studio  { grid-column: 1 / span 2; grid-row: 2; object-position: 50% 50%; }
-  .photo-dinner  { grid-column: 1; grid-row: 3; }
-  .photo-table   { grid-column: 2; grid-row: 3; }
-  .photo-street  { grid-column: 1; grid-row: 4; }
-  .photo-thirdsectorlab { grid-column: 2; grid-row: 4; }
-  .photo-library { grid-column: 1 / span 2; grid-row: 5; object-position: 50% 50%; }
-  /* Zoomed into the group (Ed, question 48 a): the pavement at the bottom is
-     trimmed, and the heads stay below the title band. */
-  .photo-tyne    { object-position: 50% 0%; transform: scale(1.3); transform-origin: 50% 45%; }
-}
-
-/* The title band: the mark and title at the top left of the lead photo, on a
-   solid dark band with a hard bottom edge that holds every letter (Ed,
-   2026-11-29). Plain white (Ed, 2026-11-29). tests/collage.spec.js measures
-   the contrast and checks the band holds the letters. */
-.collage-title {
-  position: absolute; left: 0; right: 0; top: 0;
-  padding: 1.1rem 1rem 1.1rem max(16px, calc((100vw - var(--wrap)) / 2 + 16px));
-  background: rgba(23, 33, 43, 0.92);
-}
-.collage-title-inner { display: flex; align-items: center; gap: clamp(0.75rem, 1.5vw, 1.25rem); }
-.collage-mark { flex: none; width: clamp(44px, 5.2vw, 80px); height: auto; } /* the facets only: no tile, no box */
-.title { margin: 0; font-size: clamp(1.5rem, 3.2vw, 3.4rem); font-weight: 700; line-height: 1.04; letter-spacing: -0.01em; }
-.title-line { display: block; }
-.title-word { color: #fff; }
-@media (max-width: 40rem) {
-  .collage-title { padding: 0.75rem 16px 0.85rem; }
-  .title { font-size: clamp(1.5rem, 7.4vw, 2.2rem); }
+  /* A phone: the statement first, then the Tyne Bridge and studio photos full
+     width, the four small ones two by two, and the library row full width. */
+  .collage-grid { grid-template-columns: 1fr 1fr; grid-template-rows: auto 70vw 62vw 40vw 40vw 53vw; }
+  .collage-statement { grid-column: 1 / span 2; grid-row: 1; padding: 2.5rem 16px 2.75rem; }
+  .tile-tyne     { grid-column: 1 / span 2; grid-row: 2; }
+  .photo-tyne    { object-position: 50% 40%; transform: scale(1.3); transform-origin: 52% 40%; }
+  .photo-studio  { grid-column: 1 / span 2; grid-row: 3; object-position: 50% 45%; }
+  .photo-dinner  { grid-column: 1; grid-row: 4; }
+  .photo-table   { grid-column: 2; grid-row: 4; }
+  .photo-street  { grid-column: 1; grid-row: 5; }
+  .photo-thirdsectorlab { grid-column: 2; grid-row: 5; }
+  .photo-library { grid-column: 1 / span 2; grid-row: 6; object-position: 50% 30%; }
 }
 
 /* Sections and folds ---------------------------------------------------- */
 /* Upcoming Events, Directory and Join are always open; the folds left are
    Past Events, each directory entry and the past communities. */
 
-main { padding-top: 1.5rem; padding-bottom: 3rem; }
+main { padding-top: 1rem; padding-bottom: 2rem; }
 
-.section { border-bottom: 1px solid var(--line); padding-bottom: 2rem; }
-.section-heading { margin: 0; padding: 1.1rem 0; font-size: 1.6rem; display: flex; align-items: center; gap: 1rem; }
-.section-heading::before { content: ""; flex: none; width: 0.9rem; height: 0.9rem; border-radius: 3px; background: var(--accent); }
+.section { padding: 3.5rem 0 1rem; }
+.section::before { /* the four-colour bar replaces the grey rule (Ed, 2026-11-30) */
+  content: ""; display: block; width: 64px; height: 6px; border-radius: 3px; margin-bottom: 1.1rem;
+  background: linear-gradient(90deg, var(--pink) 0 25%, var(--yellow) 25% 50%, var(--green) 50% 75%, var(--blue) 75% 100%);
+}
+.section-heading { margin: 0 0 1.5rem; font-size: clamp(1.75rem, 1.2rem + 1.6vw, 2.4rem); line-height: 1.1; letter-spacing: -0.02em; }
 .past-events { margin-top: 0.75rem; }
 .fold-heading { margin: 0; font-size: 1.6rem; }
 .fold-toggle {
@@ -231,32 +221,29 @@ main { padding-top: 1.5rem; padding-bottom: 3rem; }
 /* The statement of purpose: nine lines, each set to the same width by its
    size, weight and style (Ed, 2026-11-30, question 60 c): the name bold, the
    three actions in serif italic, the opening and closing clauses regular.
-   js/site.js sizes each line to fit; without it, the lines show at a fixed
-   size, still left-aligned and readable. */
-.intro { padding: 4.5rem 0 5rem; border-bottom: 1px solid var(--line); }
+   js/site.js sizes each line to fit and spaces the lines so no letters
+   touch; without it, the lines show at a fixed size. */
 .purpose { margin: 0; }
-.lockup { margin: 0 auto; max-width: 32rem; font-size: clamp(1.5rem, 1rem + 2.2vw, 2.4rem); } /* centred, a bit smaller (Ed, 2026-11-30) */
-.lockup .ln-base { display: inline-block; width: 0; height: 0; vertical-align: baseline; }
+.lockup { margin: 0; max-width: 32rem; font-size: clamp(1.5rem, 1rem + 2.2vw, 2.4rem); }
 .lockup .ln { display: block; width: max-content; max-width: 100%; white-space: nowrap; }
+.lockup .ln-base { display: inline-block; width: 0; height: 0; vertical-align: baseline; }
 .ln-bold { font-weight: 700; letter-spacing: -0.03em; line-height: 1; }
 .ln-regular { font-weight: 400; letter-spacing: -0.02em; line-height: 1; }
 .ln-italic { font-family: "Instrument Serif", Georgia, serif; font-style: italic; font-weight: 400; letter-spacing: -0.01em; line-height: 1; }
-@media (max-width: 40rem) { .intro { padding: 2.5rem 0 3.5rem; } }
 
 /* Events ---------------------------------------------------------------- */
 
-.event-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.75rem; }
-.event { display: grid; grid-template-columns: 10rem 1fr; align-items: baseline; gap: 0.25rem 1rem; padding: 0.8rem 1rem 0.8rem calc(var(--box-x) + var(--chev-w)); background: var(--raised); border-radius: var(--radius); }
+.event-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.75rem; grid-template-columns: 1fr 1fr; } /* two columns (Ed, 2026-11-30) */
+@media (max-width: 40rem) { .event-list { grid-template-columns: 1fr; } }
+.event { display: grid; grid-template-columns: 1fr; align-items: baseline; gap: 0.2rem; padding: 0.8rem 1rem 0.8rem calc(var(--box-x) + var(--chev-w)); background: var(--raised); border-radius: var(--radius); }
 .event-upcoming { box-shadow: inset 6px 0 0 var(--yellow); } /* inside the box, so the text edge stays put */
 .event-upcoming .event-date { color: var(--yellow); }
 .event-date { font-weight: 700; }
 .event-title { margin: 0; font-size: 1.05rem; }
-@media (max-width: 30rem) { .event { grid-template-columns: 1fr; } }
 
 /* Join ------------------------------------------------------------------ */
 
-.apply { margin: 1rem auto 0; max-width: 40rem; } /* no panel: the fields sit on the page, centred (Ed, 2026-11-29) */
-#join .section-body > p { max-width: 40rem; margin-inline: auto; } /* the intro line shares the form's centred column */
+.apply { margin: 0; max-width: 36rem; } /* no panel; on the column's left edge (Ed, 2026-11-30) */
 .apply h3 { margin-top: 0; }
 .field { margin: 0 0 1.25rem; padding: 0; border: 0; min-width: 0; }
 .field label, .field legend { display: block; font-weight: 700; padding: 0; }
@@ -341,3 +328,9 @@ main { padding-top: 1.5rem; padding-bottom: 3rem; }
 .past-item p { margin: 0.2rem 0 0; }
 .past-meta { color: var(--text-soft); }
 
+
+/* Footer: the mark and the name (Ed, 2026-11-30) */
+.site-footer { display: flex; align-items: center; gap: 0.9rem; padding-top: 2.5rem; padding-bottom: 3rem; margin-top: 1rem; }
+.site-footer::before { content: none; }
+.footer-mark { width: 36px; height: auto; flex: none; }
+.footer-name { font-weight: 700; font-size: 1.1rem; }

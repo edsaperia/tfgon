@@ -190,8 +190,14 @@ test('one left text edge in the events list and in the directory column', async 
   await page.locator('#past-events .fold-toggle').click();
   await page.locator('.past .fold-toggle').click();
   await page.locator('#community-list').getByRole('button', { name: /Tech4Good South West/ }).click();
+  // Events sit in two columns since 2026-11-30 (Ed), so the edge is measured
+  // from each box's own left side.
+  const inset = await page.evaluate(() => Array.from(document.querySelectorAll('.event .event-date, #past-events .fold-label')).map((n) => {
+    const box = n.closest('.event, .fold-toggle').getBoundingClientRect(); return Math.round((n.getBoundingClientRect().left - box.left) * 10) / 10;
+  }));
+  expect(inset.length).toBeGreaterThan(5);
+  expect(Math.max(...inset) - Math.min(...inset), JSON.stringify(inset)).toBeLessThanOrEqual(1);
   for (const group of [
-    ['.event .event-date', '#past-events .fold-label'],
     ['#community-list .community-name', '.past .fold-label', '.past-item h4'],
   ]) {
     const edges = await leftEdges(page, group);

@@ -14,7 +14,8 @@ const SECTIONS = [
 
 test('the statement, then Upcoming Events, then Directory, then Join', async ({ page }) => {
   await openPage(page);
-  const ids = await page.locator('main > section').evaluateAll((s) => s.map((n) => n.id));
+  // the statement is in the opening mosaic, before <main> (Ed, 2026-11-30)
+  const ids = await page.locator('#intro, main > section').evaluateAll((s) => s.map((n) => n.id));
   expect(ids).toEqual(['intro', 'events', 'directory', 'join']);
 });
 
@@ -106,9 +107,9 @@ for (const fold of MORE) {
     });
     const [chevron, label] = geo.parts;
     expect(chevron.right, 'the chevron is left of the words').toBeLessThanOrEqual(label.left);
-    // Ed, 2026-11-29: the same width as the boxes in its list (was: no wider than its contents).
-    const box = await page.locator(`${fold.under} > li`).first().boundingBox();
-    expect(Math.abs(geo.button.width - box.width), 'as wide as the boxes in its list').toBeLessThanOrEqual(1);
+    // Ed, 2026-11-29: as wide as its list (the events list is two columns since 2026-11-30).
+    const list = await page.locator(fold.under).boundingBox();
+    expect(Math.abs(geo.button.width - list.width), 'as wide as its list').toBeLessThanOrEqual(1);
     expect(geo.ruleAbove).toBe('none');
     expect(['none', 'normal']).toContain(geo.afterContent); // no + at the far right
     // under the list it belongs to, aligned with that list's left edge
@@ -121,26 +122,13 @@ for (const fold of MORE) {
   });
 }
 
-// Ed, 2026-11-29: the form has no background panel or coloured top border,
-// and is centred at desktop width; on a phone it fills the gutters.
-test('the application form sits on the page, centred on desktop, full width on a phone', async ({ page }) => {
+// Ed, 2026-11-29: the form has no background panel or coloured top border.
+// Since 2026-11-30 (Ed, question 61 a) it sits on the page column's left edge
+// rather than centred; layout.spec.js checks the edge.
+test('the application form sits on the page with no panel', async ({ page }) => {
   await openPage(page);
-  const geo = await page.evaluate(() => {
-    const f = document.getElementById('apply-form'); const s = getComputedStyle(f);
-    const wrap = document.querySelector('main'); const ws = getComputedStyle(wrap);
-    const w = wrap.getBoundingClientRect(); const r = f.getBoundingClientRect();
-    return { bg: s.backgroundColor, image: s.backgroundImage, borderTop: s.borderTopStyle,
-      left: r.left - (w.left + parseFloat(ws.paddingLeft)), right: (w.right - parseFloat(ws.paddingRight)) - r.right, width: r.width, inner: w.width - parseFloat(ws.paddingLeft) - parseFloat(ws.paddingRight) };
-  });
-  expect(geo.bg).toBe('rgba(0, 0, 0, 0)');
-  expect(geo.image).toBe('none');
-  expect(geo.borderTop).toBe('none');
-  if (page.viewportSize().width >= 900) {
-    expect(Math.abs(geo.left - geo.right), 'centred').toBeLessThan(2);
-    expect(geo.left).toBeGreaterThan(50);
-  } else {
-    expect(Math.abs(geo.width - geo.inner), 'full width within the gutters').toBeLessThan(2);
-  }
+  const f = await page.locator('#apply-form').evaluate((n) => { const s = getComputedStyle(n); return [s.backgroundColor, s.backgroundImage, s.borderTopStyle]; });
+  expect(f).toEqual(['rgba(0, 0, 0, 0)', 'none', 'none']);
 });
 
 function lum(rgb) {
