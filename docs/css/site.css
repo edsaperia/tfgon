@@ -135,7 +135,7 @@ h3 { font-size: 1.15rem; margin: 1.6em 0 0.5em; }
   padding: clamp(1.5rem, 3vw, 2.75rem) clamp(1.25rem, 3vw, 2.75rem);
 }
 .statement-inner { width: 100%; max-width: 32rem; margin: 0 auto; } /* centred in its tile (Ed, 2026-11-30) */
-.statement-mark { display: block; width: clamp(40px, 3.6vw, 56px); height: auto; margin: 0 0 clamp(1rem, 2vw, 1.6rem); }
+.statement-mark { display: block; width: auto; height: clamp(44px, 5vw, 72px); margin: 0 auto; } /* centred; js/site.js sizes it to the first line (Ed, 2026-11-30) */
 
 .tile-tyne           { grid-column: 1; grid-row: 1; }
 .tile-dinner         { grid-column: 1; grid-row: 2; }

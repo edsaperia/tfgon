@@ -394,6 +394,25 @@
   // 2026-11-30), keeping the block tight: each line's ink is measured from
   // the font (canvas), placed against the line's baseline (a zero-size marker).
   var inkCanvas = null;
+  // How far the drawn letters reach above and below the baseline: draw the
+  // text off-screen and scan for pixels at least half covered. (The font's own
+  // bounding-box metrics are close but uneven by a pixel or two between faces.)
+  function inkOf(ctx, text, font, size) {
+    ctx.font = font;
+    var m = ctx.measureText(text);
+    var pad = Math.ceil(size * 0.6), w = Math.ceil(m.width) + 2 * pad, h = Math.ceil(size * 2.2);
+    if (!w || !h) return { size: size, ascent: m.actualBoundingBoxAscent, descent: m.actualBoundingBoxDescent };
+    inkCanvas.width = w; inkCanvas.height = h;
+    ctx.font = font; ctx.fillStyle = '#000'; ctx.textBaseline = 'alphabetic';
+    var base = Math.round(size * 1.3);
+    ctx.fillText(text, pad, base);
+    var data = ctx.getImageData(0, 0, w, h).data, top = -1, bottom = -1;
+    for (var y = 0; y < h; y++) {
+      for (var x = 0; x < w; x++) { if (data[(y * w + x) * 4 + 3] >= 128) { if (top < 0) top = y; bottom = y; break; } }
+    }
+    if (top < 0) return { size: size, ascent: m.actualBoundingBoxAscent, descent: m.actualBoundingBoxDescent };
+    return { size: size, ascent: base - top, descent: bottom + 1 - base };
+  }
   function spaceStatementLines(block) {
     var lines = Array.prototype.slice.call(block.querySelectorAll('.ln'));
     if (!lines.length) return;
@@ -405,15 +424,39 @@
       var mark = line.querySelector('.ln-base');
       if (!mark) { mark = document.createElement('span'); mark.className = 'ln-base'; mark.setAttribute('aria-hidden', 'true'); line.insertBefore(mark, line.firstChild); }
       var s = getComputedStyle(line);
-      ctx.font = s.fontStyle + ' ' + s.fontWeight + ' ' + s.fontSize + ' ' + s.fontFamily;
-      var m = ctx.measureText(line.textContent);
-      return { size: parseFloat(s.fontSize), ascent: m.actualBoundingBoxAscent, descent: m.actualBoundingBoxDescent };
+      return inkOf(ctx, line.textContent, s.fontStyle + ' ' + s.fontWeight + ' ' + s.fontSize + ' ' + s.fontFamily, parseFloat(s.fontSize));
     });
+    // One visible gap for the whole block, relative to its width, so the
+    // rhythm is even (Ed, 2026-11-30, question 64 b).
+    var want = Math.max(3, 0.025 * block.getBoundingClientRect().width);
+
+    // The mark: centred above the block, about 1.5 times the first line's
+    // capital height, the same visible gap above the first line.
+    var markImg = block.closest('.statement-inner') && block.closest('.statement-inner').querySelector('.statement-mark');
+    if (markImg) {
+      var first = getComputedStyle(lines[0]);
+      var cap = inkOf(ctx, 'H', first.fontStyle + ' ' + first.fontWeight + ' ' + first.fontSize + ' ' + first.fontFamily, parseFloat(first.fontSize)).ascent;
+      if (cap > 0) { markImg.style.height = (1.5 * cap) + 'px'; markImg.style.width = 'auto'; }
+    }
+
     var baselines = lines.map(function (line) { return line.querySelector('.ln-base').getBoundingClientRect().bottom; });
-    for (var i = 1; i < lines.length; i++) {
-      var gap = (baselines[i] - ink[i].ascent) - (baselines[i - 1] + ink[i - 1].descent);
-      var want = Math.max(3, 0.06 * Math.min(ink[i].size, ink[i - 1].size));
-      lines[i].style.marginTop = (want - gap) + 'px';
+    // Place each baseline where the gap above it is 'want', then round it to a
+    // whole device pixel, as the browser will draw it there anyway.
+    var dpr = window.devicePixelRatio || 1;
+    var snap = function (v) { return Math.round(v * dpr) / dpr; };
+    var shift = 0, prevBottom = null;
+    if (markImg) {
+      // the mark's file has a hairline of padding round the facets (0.08 of 8.96)
+      var mr = markImg.getBoundingClientRect();
+      prevBottom = mr.bottom - mr.height * 0.08 / 8.96;
+    }
+    for (var i = 0; i < lines.length; i++) {
+      if (prevBottom === null) { prevBottom = baselines[0] + ink[0].descent; continue; }
+      var target = snap(prevBottom + want + ink[i].ascent); // where this baseline should be
+      var margin = target - (baselines[i] + shift);
+      lines[i].style.marginTop = margin + 'px';
+      shift += margin;
+      prevBottom = target + ink[i].descent;
     }
   }
 

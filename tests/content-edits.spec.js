@@ -112,21 +112,20 @@ test('the statement block is centred in its tile and at most 32rem wide', async 
 // pair of consecutive lines, the lowest ink of the upper line is at least 2 px
 // above the highest ink of the lower line. Ink is found by photographing each
 // line on its own and scanning for lit pixels, not from the line boxes.
-test('no letter on one statement line touches a letter on the next', async ({ page }) => {
+// Photograph each line (and the mark) alone and find its ink, top and bottom,
+// in CSS pixels of the page.
+async function inkOfStatement(page) {
   await openPage(page);
   await page.evaluate(() => document.fonts.load('italic 20px "Instrument Serif"').then(() => document.fonts.ready));
   await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
-  // page coordinates, photographed from a full-page screenshot
-  const box = await page.locator('#intro .lockup').evaluate((n) => { const r = n.getBoundingClientRect(); return { x: r.left + scrollX, y: r.top + scrollY, width: r.width, height: r.height }; });
-  const clip = { x: Math.max(0, box.x - 10), y: Math.max(0, box.y - 40), width: box.width + 20, height: box.height + 80 };
-  const n = await page.locator('#intro .lockup .ln').count();
-  expect(n).toBe(9);
+  const box = await page.locator('#intro .statement-inner').evaluate((n) => { const r = n.getBoundingClientRect(); return { x: r.left + scrollX, y: r.top + scrollY, width: r.width, height: r.height }; });
+  const clip = { x: Math.max(0, box.x - 10), y: Math.max(0, box.y - 20), width: box.width + 20, height: box.height + 60 };
+  const parts = await page.locator('#intro .statement-mark, #intro .lockup .ln').count();
   const ink = [];
-  for (let i = 0; i < n; i++) {
+  for (let i = 0; i < parts; i++) {
     await page.evaluate((k) => {
-      document.querySelectorAll('#intro .lockup .ln').forEach((l, j) => { l.style.visibility = j === k ? '' : 'hidden'; });
-      document.querySelector('#intro .statement-mark').style.visibility = 'hidden'; // the mark above is not a line
-      document.querySelectorAll('#collage .tile').forEach((t) => { t.style.visibility = 'hidden'; }); // nor are the photos around it
+      document.querySelectorAll('#intro .statement-mark, #intro .lockup .ln').forEach((l, j) => { l.style.visibility = j === k ? '' : 'hidden'; });
+      document.querySelectorAll('#collage .tile').forEach((t) => { t.style.visibility = 'hidden'; }); // the photos around it are not ink
     }, i);
     const shot = await page.screenshot({ clip, fullPage: true });
     const rows = await page.evaluate(async (b64) => {
@@ -139,13 +138,47 @@ test('no letter on one statement line touches a letter on the next', async ({ pa
       }
       return { top, bottom, scale: img.width };
     }, shot.toString('base64'));
-    const s = rows.scale / clip.width; // device pixels per CSS pixel
-    expect(rows.top, `ink found for line ${i + 1}`).toBeGreaterThanOrEqual(0);
-    ink.push({ top: rows.top / s, bottom: rows.bottom / s });
+    const sc = rows.scale / clip.width; // device pixels per CSS pixel
+    expect(rows.top, `ink found for part ${i + 1}`).toBeGreaterThanOrEqual(0);
+    ink.push({ top: rows.top / sc, bottom: rows.bottom / sc });
   }
-  await page.evaluate(() => { document.querySelectorAll('#intro .lockup .ln').forEach((l) => { l.style.visibility = ''; }); document.querySelector('#intro .statement-mark').style.visibility = ''; document.querySelectorAll('#collage .tile').forEach((t) => { t.style.visibility = ''; }); });
+  await page.evaluate(() => { document.querySelectorAll('#intro .statement-mark, #intro .lockup .ln, #collage .tile').forEach((l) => { l.style.visibility = ''; }); });
+  return ink; // [mark, line 1 ... line 9]
+}
+
+test('no letter on one statement line touches a letter on the next', async ({ page }) => {
+  const ink = await inkOfStatement(page);
+  expect(ink.length).toBe(10);
   const texts = await page.locator('#intro .lockup .ln').allTextContents();
-  for (let i = 1; i < n; i++) {
-    expect(ink[i].top - ink[i - 1].bottom, `"${texts[i - 1]}" / "${texts[i]}"`).toBeGreaterThanOrEqual(2);
+  for (let i = 2; i < ink.length; i++) {
+    expect(ink[i].top - ink[i - 1].bottom, `"${texts[i - 2]}" / "${texts[i - 1]}"`).toBeGreaterThanOrEqual(2);
   }
+});
+
+// Ed, 2026-11-30 (question 64 b; "Lockup feels uneven"): the visible gaps
+// between consecutive lines, and between the mark and the first line, are equal.
+test('the gaps between the mark and the lines, and between the lines, are all equal', async ({ page }) => {
+  const ink = await inkOfStatement(page);
+  const gaps = ink.slice(1).map((p, i) => p.top - ink[i].bottom);
+  expect(gaps.length).toBe(9);
+  expect(Math.max(...gaps) - Math.min(...gaps), JSON.stringify(gaps.map((g) => +g.toFixed(1)))).toBeLessThanOrEqual(2);
+  expect(Math.min(...gaps)).toBeGreaterThanOrEqual(2);
+});
+
+// Ed, 2026-11-30 (question 64 b): the mark is centred over the statement and
+// larger: its height is at least 1.4 times the first line's capital height.
+test('the mark is centred over the statement and about 1.5 times the first line\'s capitals', async ({ page }) => {
+  await openPage(page);
+  await page.evaluate(() => document.fonts.ready);
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  const g = await page.evaluate(() => {
+    const m = document.querySelector('#intro .statement-mark').getBoundingClientRect();
+    const b = document.querySelector('#intro .lockup').getBoundingClientRect();
+    const first = document.querySelector('#intro .lockup .ln'); const s = getComputedStyle(first);
+    const c = document.createElement('canvas').getContext('2d'); c.font = s.fontStyle + ' ' + s.fontWeight + ' ' + s.fontSize + ' ' + s.fontFamily;
+    return { markMid: m.left + m.width / 2, blockMid: b.left + b.width / 2, markH: m.height, cap: c.measureText('H').actualBoundingBoxAscent };
+  });
+  expect(Math.abs(g.markMid - g.blockMid)).toBeLessThanOrEqual(2);
+  expect(g.markH / g.cap).toBeGreaterThanOrEqual(1.4);
+  expect(g.markH / g.cap).toBeLessThanOrEqual(1.7);
 });
