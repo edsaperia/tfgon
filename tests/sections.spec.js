@@ -83,7 +83,7 @@ test('the only folds are Past Events, the directory entries and the past communi
 // from the data, no rule above, each under the list it belongs to.
 const MORE = [
   { name: 'Past Events', section: '#past-events', list: '#events-past', count: 7, under: '#events-upcoming' },
-  { name: 'Communities that helped build the network', section: '.past', list: '#past-list', count: 7, under: '#community-list' },
+  { name: 'Communities that helped build the network', section: '.past', list: '#past-list', count: 23, under: '#community-list' }, // 23 since Ed added the old organising doc's groups (2026-11-30)
 ];
 for (const fold of MORE) {
   test(`the "${fold.name}" fold is as wide as its list, chevron on the left, with no count`, async ({ page }) => {

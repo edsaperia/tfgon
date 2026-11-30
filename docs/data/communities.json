@@ -1,5 +1,5 @@
 {
-  "_about": "The directory: one entry per community, listed in this file's order, showing its name, region, who runs it, its website and its organisers. 'status' is 'member' or 'past'. Members get a circle on the map (unless they meet online); past communities are listed at the foot of the directory and get no circle, so moving one back is a one-word change to 'status'. 'pin' is where its circle goes on the directory map, which is the network's mark drawn large: 'x' and 'y' are in the mark's own grid (0 to 10 across and down, as in docs/img/mark.svg), placed by eye on the stylised shape. Use 'online': true instead for a community that meets online or across the UK. An organiser's 'email' and 'photo' stay empty unless that organiser has agreed to publish them. Never put a phone number or a personal email address here: this file is public. The order of the current communities is chosen so that the directory's leader lines never cross: north to south on the map, with the online communities (no circle) last.",
+  "_about": "The directory: one entry per community, listed in this file's order, showing its name, region, who runs it, its website and its organisers. 'status' is 'member' or 'past'. Members get a circle on the map (unless they meet online); past communities are listed at the foot of the directory and get no circle, so moving one back is a one-word change to 'status'. 'pin' is where its circle goes on the directory map, which is the network's mark drawn large: 'x' and 'y' are in the mark's own grid (0 to 10 across and down, as in docs/img/mark.svg), placed by eye on the stylised shape. Use 'online': true instead for a community that meets online or across the UK. An organiser's 'email' and 'photo' stay empty unless that organiser has agreed to publish them. Never put a phone number or a personal email address here: this file is public. The order of the current communities is chosen so that the directory's leader lines never cross: north to south on the map, with the online communities (no circle) last. Past communities are shown in alphabetical order; a past community needs no 'pin'.",
   "communities": [
     {
       "id": "tech-for-good-scotland",
@@ -8,9 +8,16 @@
       "region": "Scotland",
       "runBy": "ThirdSectorLab",
       "website": "https://thirdsectorlab.co.uk/techforgood/",
-      "pin": { "x": 4.45, "y": 3.75 },
+      "pin": {
+        "x": 4.45,
+        "y": 3.75
+      },
       "organisers": [
-        { "name": "Ross McCulloch", "email": "", "photo": "" }
+        {
+          "name": "Ross McCulloch",
+          "email": "",
+          "photo": ""
+        }
       ]
     },
     {
@@ -20,7 +27,10 @@
       "region": "North East England (Newcastle)",
       "runBy": "",
       "website": "",
-      "pin": { "x": 6.0, "y": 4.95 },
+      "pin": {
+        "x": 6.0,
+        "y": 4.95
+      },
       "organisers": []
     },
     {
@@ -30,7 +40,10 @@
       "region": "North West England (Manchester)",
       "runBy": "",
       "website": "",
-      "pin": { "x": 5.4, "y": 6.05 },
+      "pin": {
+        "x": 5.4,
+        "y": 6.05
+      },
       "organisers": []
     },
     {
@@ -40,9 +53,16 @@
       "region": "Wales",
       "runBy": "ProMo Cymru",
       "website": "https://www.promo.cymru",
-      "pin": { "x": 4.3, "y": 7.35 },
+      "pin": {
+        "x": 4.3,
+        "y": 7.35
+      },
       "organisers": [
-        { "name": "Arielle Tye", "email": "", "photo": "" }
+        {
+          "name": "Arielle Tye",
+          "email": "",
+          "photo": ""
+        }
       ]
     },
     {
@@ -52,10 +72,21 @@
       "region": "South West England",
       "runBy": "Tech4Good South West CIC",
       "website": "https://www.tech4goodsouthwest.org",
-      "pin": { "x": 5.05, "y": 7.65 },
+      "pin": {
+        "x": 5.05,
+        "y": 7.65
+      },
       "organisers": [
-        { "name": "Annie Legge", "email": "", "photo": "" },
-        { "name": "Ed Howarth", "email": "", "photo": "" }
+        {
+          "name": "Annie Legge",
+          "email": "",
+          "photo": ""
+        },
+        {
+          "name": "Ed Howarth",
+          "email": "",
+          "photo": ""
+        }
       ]
     },
     {
@@ -65,9 +96,16 @@
       "region": "London",
       "runBy": "",
       "website": "https://newspeak.house",
-      "pin": { "x": 7.3, "y": 7.85 },
+      "pin": {
+        "x": 7.3,
+        "y": 7.85
+      },
       "organisers": [
-        { "name": "Edward Saperia", "email": "", "photo": "" }
+        {
+          "name": "Edward Saperia",
+          "email": "",
+          "photo": ""
+        }
       ]
     },
     {
@@ -77,10 +115,20 @@
       "region": "England (online)",
       "runBy": "Superhighways",
       "website": "https://events.techsoup.org/techsoup-connect-london-chapter",
-      "pin": { "online": true },
+      "pin": {
+        "online": true
+      },
       "organisers": [
-        { "name": "Kate White", "email": "", "photo": "" },
-        { "name": "Siddharth Bannerjee", "email": "", "photo": "" }
+        {
+          "name": "Kate White",
+          "email": "",
+          "photo": ""
+        },
+        {
+          "name": "Siddharth Bannerjee",
+          "email": "",
+          "photo": ""
+        }
       ]
     },
     {
@@ -90,45 +138,105 @@
       "region": "UK-wide (online)",
       "runBy": "CAST",
       "website": "https://www.wearecast.org.uk/our-work/programmes-and-initiatives/digital-leads-network",
-      "pin": { "online": true },
+      "pin": {
+        "online": true
+      },
       "organisers": [
-        { "name": "David Scurr", "email": "", "photo": "" }
+        {
+          "name": "David Scurr",
+          "email": "",
+          "photo": ""
+        }
       ]
     },
     {
-      "id": "tech-for-good-london",
-      "name": "Tech for Good London / Global",
+      "id": "charity-digital",
+      "name": "Charity Digital",
       "status": "past",
       "region": "London",
       "runBy": "",
-      "website": "https://www.meetup.com/techforgood/",
-      "pin": { "x": 7.3, "y": 7.85 },
+      "website": "https://charitydigital.org.uk",
       "organisers": [
-        { "name": "Dama Sathianathan", "email": "", "photo": "" }
+        {
+          "name": "Jonathan Chevallier",
+          "email": "",
+          "photo": ""
+        }
       ]
     },
     {
-      "id": "tech-for-good-live",
-      "name": "Tech for Good Live",
+      "id": "civicrm-north-east",
+      "name": "CiviCRM North East",
       "status": "past",
-      "region": "Manchester",
-      "runBy": "",
-      "website": "https://techforgood.live",
-      "pin": { "x": 5.4, "y": 6.05 },
-      "organisers": [
-        { "name": "Rebecca Rae-Evans", "email": "", "photo": "" }
-      ]
-    },
-    {
-      "id": "tech-for-good-oxford",
-      "name": "Tech for Good Oxford",
-      "status": "past",
-      "region": "Oxford",
+      "region": "North East England",
       "runBy": "",
       "website": "",
-      "pin": { "x": 6.5, "y": 7.4 },
       "organisers": [
-        { "name": "Chris Ashworth", "email": "", "photo": "" }
+        {
+          "name": "William Mortada",
+          "email": "",
+          "photo": ""
+        }
+      ]
+    },
+    {
+      "id": "climate-action-tech",
+      "name": "Climate Action Tech",
+      "status": "past",
+      "region": "London",
+      "runBy": "",
+      "website": "https://climateaction.tech",
+      "organisers": [
+        {
+          "name": "Sandra Pallier",
+          "email": "",
+          "photo": ""
+        }
+      ]
+    },
+    {
+      "id": "covid-tech-support",
+      "name": "Covid Tech Support",
+      "status": "past",
+      "region": "London",
+      "runBy": "",
+      "website": "http://covidtechsupport.com",
+      "organisers": [
+        {
+          "name": "Marc Sloan",
+          "email": "",
+          "photo": ""
+        }
+      ]
+    },
+    {
+      "id": "datakind-uk",
+      "name": "DataKind UK",
+      "status": "past",
+      "region": "UK-wide",
+      "runBy": "",
+      "website": "https://www.datakind.org.uk",
+      "organisers": [
+        {
+          "name": "Giselle Cory",
+          "email": "",
+          "photo": ""
+        }
+      ]
+    },
+    {
+      "id": "digital-brighton-and-hove",
+      "name": "Digital Brighton & Hove",
+      "status": "past",
+      "region": "Brighton",
+      "runBy": "",
+      "website": "https://digitalbrightonandhove.org.uk",
+      "organisers": [
+        {
+          "name": "Bryan Rossi-Anderson",
+          "email": "",
+          "photo": ""
+        }
       ]
     },
     {
@@ -138,33 +246,88 @@
       "region": "Scotland",
       "runBy": "",
       "website": "",
-      "pin": { "x": 5.2, "y": 3.7 },
+      "pin": {
+        "x": 5.2,
+        "y": 3.7
+      },
       "organisers": [
-        { "name": "Barry O'Kane", "email": "", "photo": "" }
+        {
+          "name": "Barry O'Kane",
+          "email": "",
+          "photo": ""
+        }
       ]
     },
     {
-      "id": "tech-for-good-exeter",
-      "name": "Tech for Good Exeter",
+      "id": "g0v-london",
+      "name": "g0v.london",
+      "status": "past",
+      "region": "London",
+      "runBy": "",
+      "website": "http://g0v.london",
+      "organisers": []
+    },
+    {
+      "id": "green-tech-south-west",
+      "name": "Green Tech South West",
+      "status": "past",
+      "region": "Bristol",
+      "runBy": "",
+      "website": "https://greentechsouthwest.org",
+      "organisers": []
+    },
+    {
+      "id": "karakoram",
+      "name": "Karakoram",
+      "status": "past",
+      "region": "London",
+      "runBy": "",
+      "website": "https://www.karakoram.co",
+      "organisers": [
+        {
+          "name": "Josh Thomas",
+          "email": "",
+          "photo": ""
+        }
+      ]
+    },
+    {
+      "id": "ncvo-digital",
+      "name": "NCVO (digital, data and technology team)",
+      "status": "past",
+      "region": "London",
+      "runBy": "",
+      "website": "https://www.ncvo.org.uk",
+      "organisers": [
+        {
+          "name": "Sophie Raeburn",
+          "email": "",
+          "photo": ""
+        }
+      ]
+    },
+    {
+      "id": "netsquared-exeter",
+      "name": "NetSquared Exeter",
       "status": "past",
       "region": "Exeter",
       "runBy": "",
-      "website": "",
-      "pin": { "x": 4.1, "y": 8.45 },
+      "website": "https://www.meetup.com/NetSquared-Exeter",
+      "pin": {
+        "x": 4.1,
+        "y": 8.45
+      },
       "organisers": [
-        { "name": "Micheal McAndrew", "email": "", "photo": "" }
-      ]
-    },
-    {
-      "id": "social-tech-north-east",
-      "name": "Social Tech North East",
-      "status": "past",
-      "region": "North East England",
-      "runBy": "",
-      "website": "",
-      "pin": { "x": 6.0, "y": 4.95 },
-      "organisers": [
-        { "name": "David Van der Velde", "email": "", "photo": "" }
+        {
+          "name": "Michael McAndrew",
+          "email": "",
+          "photo": ""
+        },
+        {
+          "name": "Rebecca Tregenna",
+          "email": "",
+          "photo": ""
+        }
       ]
     },
     {
@@ -174,9 +337,197 @@
       "region": "Midlands",
       "runBy": "",
       "website": "https://www.meetup.com/NetSquared-Midlands/",
-      "pin": { "x": 5.9, "y": 6.8 },
+      "pin": {
+        "x": 5.9,
+        "y": 6.8
+      },
       "organisers": [
-        { "name": "Pauline Roche", "email": "", "photo": "" }
+        {
+          "name": "Pauline Roche",
+          "email": "",
+          "photo": ""
+        }
+      ]
+    },
+    {
+      "id": "radical-engineers",
+      "name": "Radical Engineers",
+      "status": "past",
+      "region": "London",
+      "runBy": "",
+      "website": "https://www.radicalengineers.com",
+      "organisers": [
+        {
+          "name": "James Curtis",
+          "email": "",
+          "photo": ""
+        }
+      ]
+    },
+    {
+      "id": "social-tech-north-east",
+      "name": "Social Tech North East",
+      "status": "past",
+      "region": "North East England",
+      "runBy": "",
+      "website": "",
+      "pin": {
+        "x": 6.0,
+        "y": 4.95
+      },
+      "organisers": [
+        {
+          "name": "David Van der Velde",
+          "email": "",
+          "photo": ""
+        }
+      ]
+    },
+    {
+      "id": "tech-for-good-brighton",
+      "name": "Tech for Good Brighton",
+      "status": "past",
+      "region": "Brighton",
+      "runBy": "",
+      "website": "https://www.meetup.com/Tech-For-Good-Brighton/",
+      "organisers": [
+        {
+          "name": "David Scurr",
+          "email": "",
+          "photo": ""
+        },
+        {
+          "name": "Ellie Hale",
+          "email": "",
+          "photo": ""
+        }
+      ]
+    },
+    {
+      "id": "tech-for-good-leeds",
+      "name": "Tech for Good Leeds",
+      "status": "past",
+      "region": "Leeds",
+      "runBy": "",
+      "website": "",
+      "organisers": [
+        {
+          "name": "Clara",
+          "email": "",
+          "photo": ""
+        }
+      ]
+    },
+    {
+      "id": "tech-for-good-live",
+      "name": "Tech for Good Live",
+      "status": "past",
+      "region": "Manchester",
+      "runBy": "",
+      "website": "https://techforgood.live",
+      "pin": {
+        "x": 5.4,
+        "y": 6.05
+      },
+      "organisers": [
+        {
+          "name": "Rebecca Rae-Evans",
+          "email": "",
+          "photo": ""
+        }
+      ]
+    },
+    {
+      "id": "tech-for-good-london",
+      "name": "Tech for Good London / Global",
+      "status": "past",
+      "region": "London",
+      "runBy": "",
+      "website": "https://www.meetup.com/techforgood/",
+      "pin": {
+        "x": 7.3,
+        "y": 7.85
+      },
+      "organisers": [
+        {
+          "name": "Dama Sathianathan",
+          "email": "",
+          "photo": ""
+        },
+        {
+          "name": "Ellie Hale",
+          "email": "",
+          "photo": ""
+        }
+      ]
+    },
+    {
+      "id": "tech-for-good-oxford",
+      "name": "Tech for Good Oxford",
+      "status": "past",
+      "region": "Oxford",
+      "runBy": "",
+      "website": "",
+      "pin": {
+        "x": 6.5,
+        "y": 7.4
+      },
+      "organisers": [
+        {
+          "name": "Chris Ashworth",
+          "email": "",
+          "photo": ""
+        },
+        {
+          "name": "Chris Thorpe",
+          "email": "",
+          "photo": ""
+        }
+      ]
+    },
+    {
+      "id": "technology-volunteers",
+      "name": "Technology Volunteers",
+      "status": "past",
+      "region": "Bristol",
+      "runBy": "",
+      "website": "https://www.technologyvolunteers.org",
+      "organisers": [
+        {
+          "name": "Alicia Teagle",
+          "email": "",
+          "photo": ""
+        }
+      ]
+    },
+    {
+      "id": "this-is-our-brum",
+      "name": "This Is Our Brum / Birmingham Tech Week",
+      "status": "past",
+      "region": "Birmingham",
+      "runBy": "",
+      "website": "http://thisisourbrum.com",
+      "organisers": [
+        {
+          "name": "Devon Geary",
+          "email": "",
+          "photo": ""
+        }
+      ]
+    },
+    {
+      "id": "uk-democracy-network",
+      "name": "UK Democracy Network",
+      "status": "past",
+      "region": "UK-wide",
+      "runBy": "",
+      "website": "https://www.democracynetwork.org.uk",
+      "organisers": [
+        {
+          "name": "James Moulding",
+          "email": "",
+          "photo": ""
+        }
       ]
     }
   ]

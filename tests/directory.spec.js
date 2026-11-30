@@ -20,13 +20,31 @@ const ON_MAP = [
 const ONLINE = ['TechSoup Connect England', 'Digital Leads Network'];
 const WITH_CIRCLE = ON_MAP.filter((n) => !ONLINE.includes(n));
 const PAST = [
-  'Tech for Good London / Global',
-  'Tech for Good Live',
-  'Tech for Good Oxford',
+  // Every group from the old organising document (Ed, 2026-11-30, question 54 b),
+  // in alphabetical order (the coordinator's call). Written by hand.
+  'Charity Digital',
+  'CiviCRM North East',
+  'Climate Action Tech',
+  'Covid Tech Support',
+  'DataKind UK',
+  'Digital Brighton & Hove',
   'Digital for Good',
-  'Tech for Good Exeter',
-  'Social Tech North East',
+  'g0v.london',
+  'Green Tech South West',
+  'Karakoram',
+  'NCVO (digital, data and technology team)',
+  'NetSquared Exeter',
   'NetSquared Midlands',
+  'Radical Engineers',
+  'Social Tech North East',
+  'Tech for Good Brighton',
+  'Tech for Good Leeds',
+  'Tech for Good Live',
+  'Tech for Good London / Global',
+  'Tech for Good Oxford',
+  'Technology Volunteers',
+  'This Is Our Brum / Birmingham Tech Week',
+  'UK Democracy Network',
 ];
 
 const data = JSON.parse(readFileSync(path.join(__dirname, '..', 'docs', 'data', 'communities.json'), 'utf8'));
@@ -193,4 +211,22 @@ test('no circle in the directory list rows; the circles stay on the map', async 
   }).length);
   expect(roundThings).toBe(0);
   await expect(page.locator('#map .pin')).toHaveCount(6);
+});
+
+// Ed, 2026-11-30 (question 54 b): corrections from the old organising document,
+// and an entry with no named organiser has no organiser line.
+test('the past communities carry the corrected names and organisers', async ({ page }) => {
+  await openPage(page, '/#directory');
+  await page.getByRole('button', { name: 'Communities that helped build the network' }).click();
+  const meta = (name) => page.locator('#past-list .past-item', { has: page.locator('h4', { hasText: name }) }).locator('.past-meta');
+  await expect(meta('NetSquared Exeter')).toHaveText('Exeter · Organisers: Michael McAndrew and Rebecca Tregenna');
+  await expect(meta('Tech for Good Oxford')).toHaveText('Oxford · Organisers: Chris Ashworth and Chris Thorpe');
+  await expect(meta('Tech for Good London / Global')).toHaveText('London · Organisers: Dama Sathianathan and Ellie Hale');
+  await expect(meta('Tech for Good Brighton')).toHaveText('Brighton · Organisers: David Scurr and Ellie Hale');
+  await expect(meta('Tech for Good Leeds')).toHaveText('Leeds · Organiser: Clara');
+  await expect(meta('g0v.london')).toHaveText('London');
+  await expect(page.locator('#past-list')).not.toContainText('Tech for Good Exeter');
+  await expect(page.locator('#past-list')).not.toContainText('Micheal');
+  // no email address anywhere in the past list
+  await expect(page.locator('#past-list')).not.toContainText('@');
 });

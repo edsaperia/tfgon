@@ -74,9 +74,9 @@
     window.addEventListener(type, function () { lastReveal = null; }, { passive: true });
   });
   function keepRevealedInView() {
-    if (!lastReveal || Math.abs(window.scrollY - lastReveal.y) > 2) { lastReveal = null; return; }
-    lastReveal.target.scrollIntoView({ block: 'start' });
-    lastReveal.y = window.scrollY;
+    // Only the visitor's own input (wheel, touch, keys, clicks) ends this:
+    // the browser may itself shift the scroll position as the statement grows.
+    if (lastReveal) lastReveal.target.scrollIntoView({ block: 'start' });
   }
 
   // Open every fold that contains the element with this id, then show it.
@@ -96,7 +96,7 @@
     if (ownToggle && ownToggle.closest('.past-events, .community, .past') === target) setOpen(ownToggle, true);
     if (!options || options.scroll !== false) {
       target.scrollIntoView({ block: 'start' });
-      lastReveal = { target: target, y: window.scrollY };
+      lastReveal = { target: target };
     }
     return true;
   }
@@ -270,7 +270,9 @@
 
   function renderDirectory(communities) {
     var onMap = communities.filter(function (c) { return c.status === 'member'; });
-    var past = communities.filter(function (c) { return c.status === 'past'; });
+    // Past communities in alphabetical order (the coordinator's call, 2026-11-30).
+    var past = communities.filter(function (c) { return c.status === 'past'; })
+      .sort(function (a, b) { return a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }); });
     // The list follows the data file's order, which is chosen so that no two
     // leader lines cross; online communities (no circle, no line) go last.
     var onlineLast = function (c) { return c.pin && c.pin.online ? 1 : 0; };

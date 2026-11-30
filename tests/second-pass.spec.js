@@ -22,7 +22,34 @@ const MEMBERS = {
 const ONLINE = ['techsoup-connect-england', 'digital-leads-network'];
 const ON_MAP = Object.fromEntries(Object.entries(MEMBERS).filter(([id]) => !ONLINE.includes(id)));
 const EMERGING = {}; // Ed removed the emerging/member distinction (2026-11-29)
-const PAST = ['Tech for Good London / Global', 'Tech for Good Live', 'Tech for Good Oxford', 'Digital for Good', 'Tech for Good Exeter', 'Social Tech North East', 'NetSquared Midlands'];
+// Ed, 2026-11-30 (question 54 b): every group from the old organising document.
+const PAST = [
+  // Every group from the old organising document (Ed, 2026-11-30, question 54 b),
+  // in alphabetical order (the coordinator's call). Written by hand.
+  'Charity Digital',
+  'CiviCRM North East',
+  'Climate Action Tech',
+  'Covid Tech Support',
+  'DataKind UK',
+  'Digital Brighton & Hove',
+  'Digital for Good',
+  'g0v.london',
+  'Green Tech South West',
+  'Karakoram',
+  'NCVO (digital, data and technology team)',
+  'NetSquared Exeter',
+  'NetSquared Midlands',
+  'Radical Engineers',
+  'Social Tech North East',
+  'Tech for Good Brighton',
+  'Tech for Good Leeds',
+  'Tech for Good Live',
+  'Tech for Good London / Global',
+  'Tech for Good Oxford',
+  'Technology Volunteers',
+  'This Is Our Brum / Birmingham Tech Week',
+  'UK Democracy Network',
+];
 // Exactly these seven (Ed, 2026-11-29: the four chosen on 2026-11-28 plus three
 // more); the old site's flipchart photo is not used.
 const PHOTOS = ['img/members-tyne-bridge.jpg', 'img/members-dinner.jpg', 'img/members-table.jpg', 'img/members-street.jpg', 'img/members-library-gates.jpg', 'img/members-studio-group.jpg', 'img/thirdsectorlab-event.jpg'];
