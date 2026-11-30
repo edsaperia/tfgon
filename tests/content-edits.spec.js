@@ -50,9 +50,10 @@ test('the events list is exactly these ten, date and name only, in this order', 
 // reads as one sentence. (Replaces the large, centred layout of 2026-11-29.)
 const LINES = [
   ['Tech for Good', 'bold'], ['Organisers Network UK', 'bold'],
-  ['brings together people running', 'regular'], ['tech for good communities', 'regular'],
-  ['to share knowledge,', 'italic'], ['strengthen existing networks,', 'italic'], ['and support new ones', 'italic'],
-  ['so the movement can have', 'regular'], ['real, lasting impact.', 'regular'],
+  // Only these two in italic (Ed, 2026-11-30; was the three actions).
+  ['brings together people running', 'regular'], ['tech for good communities', 'italic'],
+  ['to share knowledge,', 'regular'], ['strengthen existing networks,', 'regular'], ['and support new ones', 'regular'],
+  ['so the movement can have', 'regular'], ['real, lasting impact.', 'italic'],
 ];
 test('the statement is nine lines of one width, in bold, regular and serif italic', async ({ page }) => {
   await openPage(page);

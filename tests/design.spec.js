@@ -41,14 +41,14 @@ test('the page sets its words in Outfit, loaded from its own origin', async ({ p
 
 // Italic only in the statement's three action lines (Ed, 2026-11-30, question 60 c;
 // this test said "no italic text" until then).
-test('the only italic text is the statement\'s three actions', async ({ page }) => {
+test('the only italic text is two lines of the statement', async ({ page }) => {
   await openPage(page);
   await openEverything(page);
   const italic = await page.locator('body *').evaluateAll((nodes) => nodes
     // elements with text of their own (not only inside children), set in italic
     .filter((n) => Array.from(n.childNodes).some((c) => c.nodeType === 3 && c.textContent.trim()) && getComputedStyle(n).fontStyle !== 'normal')
     .map((n) => n.textContent.trim()));
-  expect(italic).toEqual(['to share knowledge,', 'strengthen existing networks,', 'and support new ones']);
+  expect(italic).toEqual(['tech for good communities', 'real, lasting impact.']); // Ed, 2026-11-30
 });
 
 test('each browser-tab icon the page links to exists and loads', async ({ page, request }) => {
