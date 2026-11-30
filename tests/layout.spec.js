@@ -113,3 +113,32 @@ test('the form and the directory fill the column', async ({ page }) => {
     expect(g.map).toBeGreaterThanOrEqual(g.list);
   }
 });
+
+// Ed, 2026-11-30: "Inactive communities tab is a very long narrow list of
+// boxes - can we make this into a grid?"
+test('opened, the inactive communities are a full-width grid of cards', async ({ page }) => {
+  await openPage(page);
+  await page.getByRole('button', { name: 'Inactive Communities' }).click();
+  const g = await page.evaluate(() => {
+    const col = document.querySelector('#events-upcoming').getBoundingClientRect();
+    const panel = document.getElementById('past-body').getBoundingClientRect();
+    const cards = Array.from(document.querySelectorAll('#past-list .past-item')).map((c) => {
+      const r = c.getBoundingClientRect(); const h = c.querySelector('h4').getBoundingClientRect();
+      return { top: r.top, left: r.left, height: r.height, inset: h.left - r.left };
+    });
+    return { col: [col.left, col.width], panel: [panel.left, panel.width], cards };
+  });
+  expect(g.cards.length).toBe(23);
+  expect(Math.abs(g.panel[0] - g.col[0])).toBeLessThanOrEqual(1);
+  expect(Math.abs(g.panel[1] - g.col[1])).toBeLessThanOrEqual(1);
+  const firstRow = g.cards.filter((c) => Math.abs(c.top - g.cards[0].top) <= 2);
+  const insets = g.cards.map((c) => c.inset);
+  expect(Math.max(...insets) - Math.min(...insets), 'one text inset').toBeLessThanOrEqual(1);
+  if (page.viewportSize().width >= 900) {
+    expect(firstRow.length).toBe(3);
+    const heights = firstRow.map((c) => c.height);
+    expect(Math.max(...heights) - Math.min(...heights), 'a row shares a height').toBeLessThanOrEqual(1);
+  } else {
+    expect(firstRow.length).toBe(1);
+  }
+});

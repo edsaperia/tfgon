@@ -346,3 +346,12 @@ main { padding-top: 1rem; padding-bottom: 2rem; }
 .site-footer::before { content: none; }
 .footer-mark { width: 36px; height: auto; flex: none; }
 .footer-name { font-weight: 700; font-size: 1.1rem; }
+
+/* Inactive communities: a full-width grid of compact cards (Ed, 2026-11-30) */
+.past-body { padding: 1rem 0 0; }
+.past-list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; align-items: stretch; }
+@media (max-width: 52rem) { .past-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 34rem) { .past-list { grid-template-columns: 1fr; } }
+.past-list .past-item { padding: 0.8rem 1rem; }
+.past-list .past-item h4 { font-size: 1rem; }
+.past-list .past-item p { font-size: 0.92rem; overflow-wrap: anywhere; }

@@ -198,7 +198,8 @@ test('one left text edge in the events list and in the directory column', async 
   expect(inset.length).toBeGreaterThan(5);
   expect(Math.max(...inset) - Math.min(...inset), JSON.stringify(inset)).toBeLessThanOrEqual(1);
   for (const group of [
-    ['#community-list .community-name', '.past .fold-label', '.past-item h4'],
+    // the inactive communities' cards are a full-width grid since 2026-11-30 (Ed); layout.spec.js checks them
+    ['#community-list .community-name', '.past .fold-label'],
   ]) {
     const edges = await leftEdges(page, group);
     expect(edges.length).toBeGreaterThan(5);

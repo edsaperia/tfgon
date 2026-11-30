@@ -115,12 +115,14 @@
             <ul class="community-list" id="community-list"><li class="loading">Loading the directory…</li></ul>
             <section class="past" aria-labelledby="past-heading">
               <h3 class="fold-heading" id="past-heading"><button type="button" class="fold-toggle fold-more" aria-expanded="false" aria-controls="past-body"><span class="fold-chevron" aria-hidden="true"></span><span class="fold-label">Inactive Communities</span></button></h3>
-              <div class="fold-body" id="past-body">
-                <ul class="past-list" id="past-list"></ul>
-              </div>
             </section>
           </div>
           <svg class="leader-lines" id="leader-lines" aria-hidden="true" focusable="false"></svg>
+        </div>
+        <!-- The inactive communities open below the map and list, as a full-width
+             grid of cards (Ed, 2026-11-30); their fold button stays in the list. -->
+        <div class="fold-body past-body" id="past-body">
+          <ul class="past-list" id="past-list"></ul>
         </div>
 
       </div>
