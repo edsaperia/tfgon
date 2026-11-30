@@ -22,7 +22,7 @@ test('the site address is written once, as a marked line, and every absolute URL
   // absolute addresses in the head's tags (not comments, not the form's placeholder)
   const head = html.slice(0, html.indexOf('</head>')).replace(/<!--[\s\S]*?-->/g, '');
   const absolute = [...head.matchAll(/(?:content|href)="(https?:\/\/[^"]+)"/g)].map((m) => m[1]);
-  expect(absolute.length).toBeGreaterThanOrEqual(5);
+  expect(absolute.length).toBe(4); // canonical, og:url, og:image, twitter:image
   for (const u of absolute) expect(u.startsWith(SITE), u).toBe(true);
 });
 
