@@ -14,27 +14,28 @@ test('the intro has no fold button and is always shown', async ({ page }) => {
   await expect(intro.locator('img')).toHaveCount(0);
 });
 
-test('the events list is exactly these nine, date and name only, in this order', async ({ page }) => {
+test('the events list is exactly these ten, date and name only, in this order', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-11-29T12:00:00'));
   await openPage(page, '/#events');
   const events = page.locator('#events .event');
-  await expect(events).toHaveCount(9);
+  await expect(events).toHaveCount(10);
   const shown = await events.evaluateAll((es) => es.map((e) => [
     e.querySelector('.event-date').textContent.trim(),
     e.querySelector('.event-title').textContent.trim(),
     e.textContent.replace(/\s+/g, ''),
   ]));
   expect(shown.map((s) => [s[0], s[1]])).toEqual([
-    ['Q2 2027', '2027 Annual Retreat (Bristol)'],
+    ['Q2 2027', '2027 Retreat (Bristol)'],
     ['3 March 2027', 'Quarterly Online Meeting'],
     ['25 November 2026', 'Quarterly Online Meeting'],
-    ['10 November 2026', 'Organising Tools Workshop'],
+    ['11 November 2026', 'Organising Tools Workshop'],
     ['2 September 2026', 'Quarterly Online Meeting'],
-    ['18–19 May 2026', '2026 Annual Retreat (Newcastle)'],
+    ['18–19 May 2026', '2026 Retreat (Newcastle)'],
     // Three earlier retreats (Ed, 2026-11-30, question 53 a).
     ['18 May 2024', 'Retreat (London)'],
     ['13 October 2023', 'Retreat (Manchester)'],
     ['24 March 2023', 'Retreat (London)'],
+    ['24–25 September 2021', 'Retreat (London)'], // Ed, 2026-11-30, question 55 a
   ]);
   // nothing else in each event: no format, place, time or note
   for (const [date, name, all] of shown) expect(all).toBe(`${date}${name}`.replace(/\s+/g, ''));
@@ -118,4 +119,55 @@ test('the statement still fits its width after the window is resized', async ({ 
   });
   expect(widths.length).toBe(9);
   for (const d of widths) expect(Math.abs(d)).toBeLessThanOrEqual(2);
+});
+
+// Ed, 2026-11-30: "text block should be in the middle, and a bit smaller."
+test('the statement block is centred in the page and at most 32rem wide', async ({ page }) => {
+  await openPage(page);
+  const g = await page.evaluate(() => {
+    const p = document.querySelector('#intro .lockup').getBoundingClientRect();
+    const m = document.querySelector('main'); const ms = getComputedStyle(m); const mr = m.getBoundingClientRect();
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    return { left: p.left - (mr.left + parseFloat(ms.paddingLeft)), right: (mr.right - parseFloat(ms.paddingRight)) - p.right, width: p.width, rem };
+  });
+  expect(Math.abs(g.left - g.right), 'centred').toBeLessThanOrEqual(2);
+  expect(g.width).toBeLessThanOrEqual(32 * g.rem + 0.5);
+});
+
+// Ed, 2026-11-30: "also do something about these letters colliding." For each
+// pair of consecutive lines, the lowest ink of the upper line is at least 2 px
+// above the highest ink of the lower line. Ink is found by photographing each
+// line on its own and scanning for lit pixels, not from the line boxes.
+test('no letter on one statement line touches a letter on the next', async ({ page }) => {
+  await openPage(page);
+  await page.evaluate(() => document.fonts.load('italic 20px "Instrument Serif"').then(() => document.fonts.ready));
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  // page coordinates, photographed from a full-page screenshot
+  const box = await page.locator('#intro .lockup').evaluate((n) => { const r = n.getBoundingClientRect(); return { x: r.left + scrollX, y: r.top + scrollY, width: r.width, height: r.height }; });
+  const clip = { x: Math.max(0, box.x - 10), y: Math.max(0, box.y - 40), width: box.width + 20, height: box.height + 80 };
+  const n = await page.locator('#intro .lockup .ln').count();
+  expect(n).toBe(9);
+  const ink = [];
+  for (let i = 0; i < n; i++) {
+    await page.evaluate((k) => document.querySelectorAll('#intro .lockup .ln').forEach((l, j) => { l.style.visibility = j === k ? '' : 'hidden'; }), i);
+    const shot = await page.screenshot({ clip, fullPage: true });
+    const rows = await page.evaluate(async (b64) => {
+      const img = new Image(); img.src = 'data:image/png;base64,' + b64; await img.decode();
+      const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+      const x = c.getContext('2d'); x.drawImage(img, 0, 0);
+      const d = x.getImageData(0, 0, c.width, c.height).data; let top = -1, bottom = -1;
+      for (let y = 0; y < c.height; y++) {
+        for (let k = 0; k < c.width; k++) { const o = (y * c.width + k) * 4; if (d[o] + d[o + 1] + d[o + 2] > 300) { if (top < 0) top = y; bottom = y; break; } }
+      }
+      return { top, bottom, scale: img.width };
+    }, shot.toString('base64'));
+    const s = rows.scale / clip.width; // device pixels per CSS pixel
+    expect(rows.top, `ink found for line ${i + 1}`).toBeGreaterThanOrEqual(0);
+    ink.push({ top: rows.top / s, bottom: rows.bottom / s });
+  }
+  await page.evaluate(() => document.querySelectorAll('#intro .lockup .ln').forEach((l) => { l.style.visibility = ''; }));
+  const texts = await page.locator('#intro .lockup .ln').allTextContents();
+  for (let i = 1; i < n; i++) {
+    expect(ink[i].top - ink[i - 1].bottom, `"${texts[i - 1]}" / "${texts[i]}"`).toBeGreaterThanOrEqual(2);
+  }
 });

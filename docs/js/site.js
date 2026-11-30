@@ -384,7 +384,35 @@
         line.style.transform = 'scaleX(' + (width / rest) + ')';
       }
     });
+    spaceStatementLines(block);
     keepRevealedInView();
+  }
+
+  // Space the lines so no letter on one touches a letter on the next (Ed,
+  // 2026-11-30), keeping the block tight: each line's ink is measured from
+  // the font (canvas), placed against the line's baseline (a zero-size marker).
+  var inkCanvas = null;
+  function spaceStatementLines(block) {
+    var lines = Array.prototype.slice.call(block.querySelectorAll('.ln'));
+    if (!lines.length) return;
+    inkCanvas = inkCanvas || document.createElement('canvas');
+    var ctx = inkCanvas.getContext('2d');
+    if (!ctx || !ctx.measureText) return;
+    var ink = lines.map(function (line) {
+      line.style.marginTop = '0px';
+      var mark = line.querySelector('.ln-base');
+      if (!mark) { mark = document.createElement('span'); mark.className = 'ln-base'; mark.setAttribute('aria-hidden', 'true'); line.insertBefore(mark, line.firstChild); }
+      var s = getComputedStyle(line);
+      ctx.font = s.fontStyle + ' ' + s.fontWeight + ' ' + s.fontSize + ' ' + s.fontFamily;
+      var m = ctx.measureText(line.textContent);
+      return { size: parseFloat(s.fontSize), ascent: m.actualBoundingBoxAscent, descent: m.actualBoundingBoxDescent };
+    });
+    var baselines = lines.map(function (line) { return line.querySelector('.ln-base').getBoundingClientRect().bottom; });
+    for (var i = 1; i < lines.length; i++) {
+      var gap = (baselines[i] - ink[i].ascent) - (baselines[i - 1] + ink[i - 1].descent);
+      var want = Math.max(3, 0.06 * Math.min(ink[i].size, ink[i - 1].size));
+      lines[i].style.marginTop = (want - gap) + 'px';
+    }
   }
 
   function setUpStatement() {
