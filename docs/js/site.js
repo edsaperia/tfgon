@@ -66,6 +66,19 @@
     });
   }
 
+  // The statement above can change height when its lines are re-fitted (fonts
+  // arriving, resizing). Until the visitor scrolls, keep a just-revealed
+  // section in view.
+  var lastReveal = null;
+  ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(function (type) {
+    window.addEventListener(type, function () { lastReveal = null; }, { passive: true });
+  });
+  function keepRevealedInView() {
+    if (!lastReveal || Math.abs(window.scrollY - lastReveal.y) > 2) { lastReveal = null; return; }
+    lastReveal.target.scrollIntoView({ block: 'start' });
+    lastReveal.y = window.scrollY;
+  }
+
   // Open every fold that contains the element with this id, then show it.
   function reveal(id, options) {
     var target = id && document.getElementById(id);
@@ -81,7 +94,10 @@
     // A section's or entry's own body opens too.
     var ownToggle = target.querySelector('.fold-toggle');
     if (ownToggle && ownToggle.closest('.past-events, .community, .past') === target) setOpen(ownToggle, true);
-    if (!options || options.scroll !== false) target.scrollIntoView({ block: 'start' });
+    if (!options || options.scroll !== false) {
+      target.scrollIntoView({ block: 'start' });
+      lastReveal = { target: target, y: window.scrollY };
+    }
     return true;
   }
 
@@ -169,7 +185,6 @@
       ? upcoming.map(function (e) { return eventItem(e, true); })
       : [el('li', { className: 'tbc', text: 'No meetings are planned yet.' })]);
     pastList.replaceChildren.apply(pastList, past.map(function (e) { return eventItem(e, false); }));
-    document.getElementById('past-events-count').textContent = '(' + past.length + ')';
   }
 
   // --- Directory -----------------------------------------------------------
@@ -199,7 +214,6 @@
     var bodyId = 'community-' + community.id + '-body';
     var toggle = el('button', { type: 'button', className: 'fold-toggle', 'aria-expanded': 'false', 'aria-controls': bodyId }, [
       el('span', { className: 'fold-chevron', 'aria-hidden': 'true' }),
-      el('span', { className: 'community-dot' + (community.pin && community.pin.online ? ' community-dot-none' : ''), 'aria-hidden': 'true' }),
       el('span', { className: 'community-name', text: community.name })
     ]);
     var facts = [
@@ -276,7 +290,6 @@
 
     var pastList = document.getElementById('past-list');
     pastList.replaceChildren.apply(pastList, past.map(pastItem));
-    document.getElementById('past-count').textContent = '(' + past.length + ')';
     document.querySelector('.past').hidden = !past.length;
 
     setUpLeaderLines();
@@ -357,6 +370,7 @@
       size = size * width / range.getBoundingClientRect().width;
       line.style.fontSize = size + 'px';
     });
+    keepRevealedInView();
   }
 
   function setUpStatement() {

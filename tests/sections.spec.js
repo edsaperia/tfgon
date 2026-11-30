@@ -45,7 +45,7 @@ for (const section of SECTIONS) {
 
 test('Past Events is folded on load and opens on click', async ({ page }) => {
   await openPage(page);
-  const toggle = page.getByRole('button', { name: /^Past Events \(\d+\)$/ });
+  const toggle = page.getByRole('button', { name: 'Past Events', exact: true });
   const body = page.locator('#events-past');
   await expect(toggle).toHaveAttribute('aria-expanded', 'false');
   await expect(body).toBeHidden();
@@ -61,7 +61,7 @@ test('Past Events is folded on load and opens on click', async ({ page }) => {
 
 test('a #past-events link opens Past Events', async ({ page }) => {
   await openPage(page, '/#past-events');
-  await expect(page.getByRole('button', { name: /^Past Events \(\d+\)$/ })).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.getByRole('button', { name: 'Past Events', exact: true })).toHaveAttribute('aria-expanded', 'true');
   await expect(page.locator('#events-past')).toBeVisible();
 });
 
@@ -86,15 +86,17 @@ const MORE = [
   { name: 'Communities that helped build the network', section: '.past', list: '#past-list', count: 7, under: '#community-list' },
 ];
 for (const fold of MORE) {
-  test(`the "${fold.name}" fold is as wide as its list, chevron on the left, with its count`, async ({ page }) => {
+  test(`the "${fold.name}" fold is as wide as its list, chevron on the left, with no count`, async ({ page }) => {
     await page.clock.setFixedTime(new Date('2026-11-29T12:00:00'));
     await openPage(page);
     const toggle = page.locator(`${fold.section} .fold-toggle`);
-    await expect(toggle).toHaveAccessibleName(`${fold.name} (${fold.count})`);
+    // Ed, 2026-11-30: no count on either fold (was: the label followed by its count).
+    await expect(toggle).toHaveAccessibleName(fold.name);
+    await expect(toggle.locator('.fold-count')).toHaveCount(0);
     const geo = await toggle.evaluate((t) => {
       const box = (n) => n.getBoundingClientRect();
       const s = getComputedStyle(t);
-      const parts = ['.fold-chevron', '.fold-label', '.fold-count'].map((q) => box(t.querySelector(q)));
+      const parts = ['.fold-chevron', '.fold-label'].map((q) => box(t.querySelector(q)));
       return {
         button: box(t), parts, gap: parseFloat(s.columnGap) || 0,
         padding: parseFloat(s.paddingLeft) + parseFloat(s.paddingRight) + parseFloat(s.borderLeftWidth) + parseFloat(s.borderRightWidth),
@@ -102,9 +104,8 @@ for (const fold of MORE) {
         afterContent: getComputedStyle(t, '::after').content,
       };
     });
-    const [chevron, label, count] = geo.parts;
+    const [chevron, label] = geo.parts;
     expect(chevron.right, 'the chevron is left of the words').toBeLessThanOrEqual(label.left);
-    expect(label.right).toBeLessThanOrEqual(count.left + 1);
     // Ed, 2026-11-29: the same width as the boxes in its list (was: no wider than its contents).
     const box = await page.locator(`${fold.under} > li`).first().boundingBox();
     expect(Math.abs(geo.button.width - box.width), 'as wide as the boxes in its list').toBeLessThanOrEqual(1);
@@ -114,7 +115,7 @@ for (const fold of MORE) {
     const under = await page.locator(fold.under).boundingBox();
     expect(Math.abs(geo.button.x - under.x)).toBeLessThan(2);
     expect(geo.button.y).toBeGreaterThanOrEqual(under.y + under.height - 1);
-    // and the count matches the list it opens
+    // and opening it shows the right number of items, from the data
     await toggle.click();
     await expect(page.locator(`${fold.list} > li`)).toHaveCount(fold.count);
   });

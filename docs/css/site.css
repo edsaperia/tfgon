@@ -63,10 +63,9 @@
 
   --radius: 10px;
   /* One left text edge per list (Ed, 2026-11-29): every box in a list has the
-     same leading slots, left empty where a box has no chevron or circle. */
+     same leading chevron slot, left empty where a box has no chevron. */
   --box-x: 1rem;      /* a box's left padding */
   --chev-w: 1.4rem;   /* the chevron slot (events and directory) */
-  --dot-w: 1.6rem;    /* the circle slot (directory only) */
   --wrap: 68rem;
 }
 
@@ -225,8 +224,6 @@ main { padding-top: 1.5rem; padding-bottom: 3rem; }
 }
 [aria-expanded="true"] > .fold-chevron::before { transform: rotate(45deg) translate(-2px, -2px); }
 .fold-more .fold-chevron { width: calc(var(--chev-w) - 0.4rem); } /* the gap makes up the slot */
-.past .fold-more .fold-chevron { width: calc(var(--chev-w) + var(--dot-w) - 0.4rem); } /* and the empty circle slot */
-.fold-count { color: var(--text-soft); font-weight: 400; }
 .past-events > .fold-body, .past > .fold-body { padding: 0.75rem 0 0; }
 @media (prefers-reduced-motion: reduce) { .fold-chevron::before { transition: none; } }
 
@@ -327,15 +324,13 @@ main { padding-top: 1.5rem; padding-bottom: 3rem; }
 .community .fold-heading { font-size: 1.1rem; }
 .community .fold-toggle { padding: 0.7rem 0.9rem 0.7rem var(--box-x); justify-content: flex-start; gap: 0; }
 .community .fold-toggle::after { content: none; } /* the chevron on the left replaces the + */
-.community-dot { flex: none; width: 14px; height: 14px; margin-right: calc(var(--dot-w) - 14px); border-radius: 50%; background: var(--circle); box-shadow: 0 0 0 2px var(--circle-edge); }
-.community-dot-none { visibility: hidden; } /* online: no circle on the map, so none here */
-.community .fold-body { padding: 0 0.9rem 0.9rem calc(var(--box-x) + var(--chev-w) + var(--dot-w)); }
+.community .fold-body { padding: 0 0.9rem 0.9rem calc(var(--box-x) + var(--chev-w)); }
 .entry-facts { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 0.2rem 1rem; }
 .entry-facts dt { font-weight: 700; }
 .entry-facts dd { margin: 0; overflow-wrap: anywhere; }
 
 .past { margin-top: 0.75rem; }
-.past-item { padding: 0.8rem 1rem 0.8rem calc(var(--box-x) + var(--chev-w) + var(--dot-w)); background: var(--raised); border-radius: var(--radius); }
+.past-item { padding: 0.8rem 1rem 0.8rem calc(var(--box-x) + var(--chev-w)); background: var(--raised); border-radius: var(--radius); }
 .past-item h4 { margin: 0; font-size: 1.05rem; }
 .past-item p { margin: 0.2rem 0 0; }
 .past-meta { color: var(--text-soft); }

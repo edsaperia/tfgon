@@ -182,3 +182,15 @@ test('one left text edge in the events list and in the directory column', async 
     expect(Math.max(...xs) - Math.min(...xs), JSON.stringify(edges)).toBeLessThanOrEqual(1);
   }
 });
+
+// Ed, 2026-11-30: "These circles aren't necessary here." No circle in any
+// directory list row; the circles stay on the map.
+test('no circle in the directory list rows; the circles stay on the map', async ({ page }) => {
+  await openPage(page, '/#directory');
+  await expect(page.locator('#community-list .community-dot')).toHaveCount(0);
+  const roundThings = await page.locator('#community-list .fold-toggle *').evaluateAll((ns) => ns.filter((n) => {
+    const s = getComputedStyle(n); return s.borderRadius === '50%' && parseFloat(s.width) > 4;
+  }).length);
+  expect(roundThings).toBe(0);
+  await expect(page.locator('#map .pin')).toHaveCount(6);
+});
