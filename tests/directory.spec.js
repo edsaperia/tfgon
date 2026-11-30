@@ -95,7 +95,7 @@ test('no past community has a pin, and each is in the folded list', async ({ pag
   for (const name of PAST) expect(titles).not.toContain(name);
   const pastBody = page.locator('#past-body');
   await expect(pastBody).toBeHidden();
-  await page.getByRole('button', { name: 'Communities that helped build the network' }).click();
+  await page.getByRole('button', { name: 'Past communities' }).click();
   await expect(pastBody).toBeVisible();
   await expect(page.locator('#past-list .past-item h4')).toHaveText(PAST);
 });
@@ -223,7 +223,7 @@ test('no circle in the directory list rows; the circles stay on the map', async 
 // and an entry with no named organiser has no organiser line.
 test('the past communities carry the corrected names and organisers', async ({ page }) => {
   await openPage(page, '/#directory');
-  await page.getByRole('button', { name: 'Communities that helped build the network' }).click();
+  await page.getByRole('button', { name: 'Past communities' }).click();
   const meta = (name) => page.locator('#past-list .past-item', { has: page.locator('h4', { hasText: name }) }).locator('.past-meta');
   await expect(meta('NetSquared Exeter')).toHaveText('Exeter · Organisers: Michael McAndrew and Rebecca Tregenna');
   await expect(meta('Tech for Good Oxford')).toHaveText('Oxford · Organisers: Chris Ashworth and Chris Thorpe');

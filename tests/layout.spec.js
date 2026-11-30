@@ -95,3 +95,21 @@ test('the footer has the mark and the name, and no "Get in touch" link', async (
   await expect(f).toContainText('Tech for Good Organisers Network');
   await expect(f.locator('a')).toHaveCount(0);
 });
+
+// Ed, 2026-11-30 (question 62 b): the form fills the column; the directory's
+// map and list together fill it too, with the map at least as wide as the list.
+test('the form and the directory fill the column', async ({ page }) => {
+  await openPage(page);
+  const g = await page.evaluate(() => {
+    const r = (q) => document.querySelector(q).getBoundingClientRect();
+    const col = r('#events-upcoming');
+    return { col: [col.left, col.right], form: [r('#apply-form').left, r('#apply-form').right], map: r('#map').width, list: r('.directory-list').width, listRight: r('.directory-list').right, mapLeft: r('#map').left };
+  });
+  expect(Math.abs(g.form[0] - g.col[0])).toBeLessThanOrEqual(1);
+  expect(Math.abs(g.form[1] - g.col[1])).toBeLessThanOrEqual(1);
+  if (page.viewportSize().width >= 900) {
+    expect(Math.abs(g.mapLeft - g.col[0]), 'map on the left edge').toBeLessThanOrEqual(1);
+    expect(Math.abs(g.listRight - g.col[1]), 'list to the right edge').toBeLessThanOrEqual(1);
+    expect(g.map).toBeGreaterThanOrEqual(g.list);
+  }
+});

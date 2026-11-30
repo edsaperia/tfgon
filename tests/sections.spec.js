@@ -68,14 +68,14 @@ test('a #past-events link opens Past Events', async ({ page }) => {
 
 test('the communities that helped build the network are folded on load', async ({ page }) => {
   await openPage(page);
-  await expect(page.getByRole('button', { name: 'Communities that helped build the network' })).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.getByRole('button', { name: 'Past communities' })).toHaveAttribute('aria-expanded', 'false');
   await expect(page.locator('#past-list')).toBeHidden();
 });
 
 test('the only folds are Past Events, the directory entries and the past communities', async ({ page }) => {
   await openPage(page);
   const folds = await page.locator('.fold-toggle').evaluateAll((ts) => ts.map((t) => t.closest('.community') ? 'community' : t.querySelector('.fold-label').textContent.trim()));
-  expect(folds.filter((f) => f !== 'community')).toEqual(['Past Events', 'Communities that helped build the network']);
+  expect(folds.filter((f) => f !== 'community')).toEqual(['Past Events', 'Past communities']);
   expect(folds.filter((f) => f === 'community').length).toBe(8);
 });
 
@@ -84,7 +84,7 @@ test('the only folds are Past Events, the directory entries and the past communi
 // from the data, no rule above, each under the list it belongs to.
 const MORE = [
   { name: 'Past Events', section: '#past-events', list: '#events-past', count: 8, under: '#events-upcoming' },
-  { name: 'Communities that helped build the network', section: '.past', list: '#past-list', count: 23, under: '#community-list' }, // 23 since Ed added the old organising doc's groups (2026-11-30)
+  { name: 'Past communities', section: '.past', list: '#past-list', count: 23, under: '#community-list' }, // 23 since Ed added the old organising doc's groups (2026-11-30)
 ];
 for (const fold of MORE) {
   test(`the "${fold.name}" fold is as wide as its list, chevron on the left, with no count`, async ({ page }) => {

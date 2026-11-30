@@ -255,7 +255,7 @@ main { padding-top: 1rem; padding-bottom: 2rem; }
 
 /* Join ------------------------------------------------------------------ */
 
-.apply { margin: 0; max-width: 36rem; } /* no panel; on the column's left edge (Ed, 2026-11-30) */
+.apply { margin: 0; } /* no panel; the full column (Ed, 2026-11-30) */
 .apply h3 { margin-top: 0; }
 .field { margin: 0 0 1.25rem; padding: 0; border: 0; min-width: 0; }
 .field label, .field legend { display: block; font-weight: 700; padding: 0; }
@@ -296,7 +296,7 @@ main { padding-top: 1rem; padding-bottom: 2rem; }
 
 .directory-layout { position: relative; display: grid; gap: 1.5rem; grid-template-columns: 1fr; align-items: start; }
 @media (min-width: 52rem) {
-  .directory-layout { grid-template-columns: minmax(20rem, 28rem) 1fr; gap: 3rem; }
+  .directory-layout { grid-template-columns: minmax(20rem, 28rem) 1fr; gap: 3rem; } /* map and list fill the column; a wider map makes leader lines cross (tested) */
 }
 
 /* The map: mark I8's low-poly UK, drawn large. */
