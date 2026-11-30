@@ -13,7 +13,8 @@ test('the page makes no request to any other origin', async ({ page, baseURL }) 
     if (await toggle.getAttribute('aria-expanded') === 'false') await toggle.click();
   }
   await page.locator('.pin').first().click();
-  await page.getByRole('button', { name: 'Send application' }).click();
+  // the form's button says "Send message" since Ed made it a contact form (2026-11-30)
+  await page.getByRole('button', { name: 'Send message' }).click();
   await page.waitForLoadState('networkidle');
 
   expect(requests.length).toBeGreaterThan(0);

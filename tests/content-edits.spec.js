@@ -41,34 +41,8 @@ test('the events list is exactly these ten, date and name only, in this order', 
   for (const [date, name, all] of shown) expect(all).toBe(`${date}${name}`.replace(/\s+/g, ''));
 });
 
-test('the not-sent message offers ed@newspeak.house as an email link', async ({ page }) => {
-  await openPage(page, '/#join');
-  await page.getByLabel('Your name').fill('Sam Example');
-  await page.getByLabel('Email address').fill('sam@example.org');
-  await page.getByLabel('Links to tech-for-good events you’ve organised').fill('https://example.org/my-meetup');
-  await page.getByRole('button', { name: 'Send application' }).click();
-  const status = page.locator('#apply-status');
-  await expect(status).toContainText('Your application has not been sent.');
-  await expect(status.locator('p').last()).toHaveText('Please email it to ed@newspeak.house instead.');
-  await expect(status.getByRole('link', { name: 'ed@newspeak.house' })).toHaveAttribute('href', 'mailto:ed@newspeak.house');
-});
-
-test('the links box takes two links on two lines and sends both', async ({ page }) => {
-  await page.route('**/js/config.js', (route) => route.fulfill({
-    contentType: 'text/javascript',
-    body: 'window.TFGON_CONFIG = { applicationEndpoint: "/test-endpoint", fallbackEmail: "ed@newspeak.house" };',
-  }));
-  let sent;
-  await page.route('**/test-endpoint', (route) => { sent = route.request().postDataJSON(); return route.fulfill({ status: 201, body: '{}' }); });
-  await openPage(page, '/#join');
-  await expect(page.getByRole('button', { name: 'Add another link' })).toHaveCount(0);
-  await page.getByLabel('Your name').fill('Sam Example');
-  await page.getByLabel('Email address').fill('sam@example.org');
-  await page.getByLabel('Links to tech-for-good events you’ve organised').fill('https://example.org/one\n\n  https://example.org/two  \n');
-  await page.getByRole('button', { name: 'Send application' }).click();
-  await expect(page.locator('#apply-status')).toContainText('Thank you. Your application has been sent.');
-  expect(sent).toEqual({ name: 'Sam Example', email: 'sam@example.org', eventLinks: ['https://example.org/one', 'https://example.org/two'] });
-});
+// The not-sent message and the links box are tested in form.spec.js, since Ed
+// made the join form a general contact form (2026-11-30, question 56 a).
 
 // Ed, 2026-11-30 (question 60 c): the statement is nine lines, each set to
 // the same width by varying size, weight and italic: the name bold, the three

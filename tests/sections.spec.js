@@ -9,7 +9,7 @@ const { openPage } = require('./helpers');
 const SECTIONS = [
   { id: 'events', heading: 'Upcoming Events' },
   { id: 'directory', heading: 'Directory' },
-  { id: 'join', heading: 'Join the network' },
+  { id: 'join', heading: 'Get in touch / Apply to join' },
 ];
 
 test('the statement, then Upcoming Events, then Directory, then Join', async ({ page }) => {
@@ -151,9 +151,9 @@ test('the form fields\' borders contrast 3:1 with the page', async ({ page }) =>
   await openPage(page);
   const colours = await page.evaluate(() => ({
     page: getComputedStyle(document.body).backgroundColor,
-    borders: Array.from(document.querySelectorAll('#apply-form input:not([tabindex="-1"]), #apply-form textarea')).map((n) => getComputedStyle(n).borderTopColor),
+    borders: Array.from(document.querySelectorAll('#apply-form input[type="text"]:not([tabindex="-1"]), #apply-form input[type="email"], #apply-form textarea')).map((n) => getComputedStyle(n).borderTopColor),
   }));
-  expect(colours.borders.length).toBe(3);
+  expect(colours.borders.length).toBe(4); // name, email, message, links (Ed added the message, 2026-11-30)
   for (const b of colours.borders) {
     const [x, y] = [lum(b), lum(colours.page)].sort((p, q) => q - p);
     expect((x + 0.05) / (y + 0.05)).toBeGreaterThanOrEqual(3);

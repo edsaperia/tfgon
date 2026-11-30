@@ -101,8 +101,10 @@
     return true;
   }
 
+  var HASH_ALIASES = { contact: 'join' }; // #contact leads to the contact form
   function revealFromHash() {
     var id = decodeURIComponent(location.hash.slice(1));
+    id = HASH_ALIASES[id] || id;
     if (id) reveal(id);
   }
 
@@ -433,6 +435,20 @@
     // One box for the event links, one link per line (Ed, 2026-11-29).
     var linksBox = document.getElementById('apply-links');
     var submit = form.querySelector('button[type="submit"]');
+    var messageBox = document.getElementById('apply-message');
+    // "I want to join the network" reveals the application part (Ed, 2026-11-30).
+    var joinBox = document.getElementById('apply-join');
+    var joinPart = document.getElementById('apply-join-part');
+    function syncJoin() {
+      var on = joinBox.checked;
+      joinBox.setAttribute('aria-expanded', String(on));
+      joinPart.hidden = !on;
+      linksBox.required = on;
+      messageBox.required = !on;
+      submit.textContent = on ? 'Send application' : 'Send message';
+    }
+    joinBox.addEventListener('change', syncJoin);
+    syncJoin();
 
     function clearErrors() {
       form.querySelectorAll('.field-error').forEach(function (n) { n.remove(); });
@@ -456,24 +472,28 @@
       if (!name.value.trim()) problems.push([name, 'Enter your name.']);
       if (!email.value.trim()) problems.push([email, 'Enter an email address we can reply to.']);
       else if (!email.checkValidity()) problems.push([email, 'Enter an email address like name@example.org.']);
+      var joining = joinBox.checked;
+      var message = messageBox.value.trim();
+      if (!joining && !message) problems.push([messageBox, 'Write a message.']);
       var links = linksBox.value.split(/\r?\n/).map(function (line) { return line.trim(); }).filter(Boolean);
-      if (!links.length) problems.push([linksBox, 'Add a link to at least one event you’ve organised.']);
-      else if (links.some(function (l) { return !/^https?:\/\/\S+\.\S+$/.test(l); })) {
-        problems.push([linksBox, 'Enter a full web address, starting with https://']);
+      if (joining) {
+        if (!links.length) problems.push([linksBox, 'Add a link to at least one event you’ve organised.']);
+        else if (links.some(function (l) { return !/^https?:\/\/\S+\.\S+$/.test(l); })) {
+          problems.push([linksBox, 'Enter a full web address, starting with https://']);
+        }
       }
       problems.forEach(function (p) { markError(p[0], p[1]); });
       if (problems.length) problems[0][0].focus();
-      return problems.length ? null : {
-        name: name.value.trim(),
-        email: email.value.trim(),
-        eventLinks: links
-      };
+      if (problems.length) return null;
+      var sent = { name: name.value.trim(), email: email.value.trim(), message: message, join: joining };
+      if (joining) sent.eventLinks = links;
+      return sent;
     }
 
     function showFailure(reason) {
       status.className = 'form-status is-error';
       status.replaceChildren(
-        el('p', {}, [el('strong', { text: 'Your application has not been sent.' }), ' ' + reason]),
+        el('p', {}, [el('strong', { text: 'Your message has not been sent.' }), ' ' + reason]),
         el('p', {}, ['Please email it to ', addressNode(config.fallbackEmail || ''), ' instead.'])
       );
       status.focus();
@@ -482,8 +502,8 @@
     function showSuccess() {
       status.className = 'form-status is-success';
       status.replaceChildren(
-        el('p', {}, [el('strong', { text: 'Thank you. Your application has been sent.' })]),
-        el('p', { text: 'We’ll reply to the email address you gave once we’ve looked at it.' })
+        el('p', {}, [el('strong', { text: 'Thank you. Your message has been sent.' })]),
+        el('p', { text: 'We’ll reply to the email address you gave.' })
       );
       status.focus();
     }
@@ -519,6 +539,7 @@
       }).then(function (response) {
         if (!response.ok) throw new Error('HTTP ' + response.status);
         form.reset();
+        syncJoin();
         showSuccess();
       }).catch(function () {
         showFailure('Sending failed.');

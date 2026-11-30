@@ -1,13 +1,17 @@
 const { test, expect } = require('@playwright/test');
 const { openPage } = require('./helpers');
 
-const FALLBACK = 'ed@newspeak.house'; // Ed's choice (2026-11-29); was a placeholder
+// The join form became a general contact form with a join toggle (Ed,
+// 2026-11-30, question 56 a). Expected values are written by hand.
+const FALLBACK = 'ed@newspeak.house'; // Ed's choice (2026-11-29)
+const HEADING = 'Get in touch / Apply to join';
 const LINKS = 'Links to tech-for-good events you’ve organised';
+const JOIN = 'I want to join the network';
+const INTRO = 'The network is for people who run tech-for-good communities in the UK. If you run a community and would like to be part of it, you can apply:';
 
-async function fillValid(page) {
+async function fillContact(page) {
   await page.getByLabel('Your name').fill('Sam Example');
   await page.getByLabel('Email address').fill('sam@example.org');
-  await page.getByLabel(LINKS).fill('https://example.org/my-meetup');
 }
 
 // Serve a copy of config.js with an endpoint set, as the next build will.
@@ -18,53 +22,110 @@ async function setEndpoint(page, endpoint) {
   }));
 }
 
-test('the form has the three fields and a hidden trap field, and no location field', async ({ page }) => {
+test('the section is headed "Get in touch / Apply to join", and #contact leads to it', async ({ page }) => {
+  await openPage(page, '/#join');
+  await expect(page.locator('#join > h2')).toHaveText(HEADING);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await openPage(page, '/#contact');
+  const top = await page.locator('#join').evaluate((n) => n.getBoundingClientRect().top);
+  expect(top).toBeGreaterThan(-2);
+  expect(top).toBeLessThan(page.viewportSize().height / 2);
+});
+
+test('the fields are name, email, message, the join toggle, links (inside the toggle) and the trap', async ({ page }) => {
   await openPage(page, '/#join');
   const names = await page.locator('#apply-form input, #apply-form textarea').evaluateAll((i) => i.map((n) => n.name));
-  expect(names.sort()).toEqual(['email', 'eventLinks', 'name', 'website']);
+  expect(names).toEqual(['name', 'email', 'message', 'join', 'eventLinks', 'website']);
+  await expect(page.getByLabel('Message')).toHaveJSProperty('tagName', 'TEXTAREA');
+  await expect(page.getByLabel(JOIN)).toHaveAttribute('type', 'checkbox');
+  await expect(page.getByLabel(JOIN)).not.toBeChecked();
   await expect(page.locator('#apply-website')).not.toBeInViewport();
-  // "Add another link" is gone (Ed removed it): one box takes a link per line.
-  await expect(page.getByRole('button', { name: 'Add another link' })).toHaveCount(0);
-  await expect(page.getByLabel(LINKS)).toHaveJSProperty('tagName', 'TEXTAREA');
 });
 
-test('with no endpoint set, the form says it has not sent and shows the fallback address', async ({ page }) => {
-  const posts = [];
-  page.on('request', (r) => { if (r.method() !== 'GET') posts.push(r.url()); });
+test('no intro paragraph is shown outside the toggle', async ({ page }) => {
   await openPage(page, '/#join');
-  await fillValid(page);
-  await page.getByRole('button', { name: 'Send application' }).click();
-  const status = page.locator('#apply-status');
-  await expect(status).toContainText('Your application has not been sent.');
-  await expect(status).toContainText(FALLBACK);
-  await expect(status).not.toContainText('Thank you');
-  await expect(status).toHaveClass(/is-error/);
-  expect(posts).toEqual([]);
+  await expect(page.getByText(INTRO)).toBeHidden();
+  await expect(page.locator('#join p:visible', { hasText: 'tech-for-good communities in the UK' })).toHaveCount(0);
 });
 
-test('an empty form shows what is missing and sends nothing', async ({ page }) => {
+test('the toggle reveals and hides the intro line and the links field, and aria-expanded follows', async ({ page }) => {
   await openPage(page, '/#join');
-  await page.getByRole('button', { name: 'Send application' }).click();
-  await expect(page.locator('.field-error')).toHaveText([
-    /Enter your name/, /Enter an email address/, /Add a link/,
-  ]);
+  const toggle = page.getByLabel(JOIN);
+  const part = page.locator('#' + await toggle.getAttribute('aria-controls'));
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(part).toBeHidden();
+  await toggle.check();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  await expect(part).toBeVisible();
+  await expect(part.getByText(INTRO)).toBeVisible();
+  await expect(page.getByLabel(LINKS)).toBeVisible();
+  // and back, from the keyboard
+  await toggle.focus();
+  await page.keyboard.press('Space');
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(part).toBeHidden();
+});
+
+test('the button says "Send message", or "Send application" when joining', async ({ page }) => {
+  await openPage(page, '/#join');
+  const submit = page.locator('#apply-form button[type="submit"]');
+  await expect(submit).toHaveText('Send message');
+  await page.getByLabel(JOIN).check();
+  await expect(submit).toHaveText('Send application');
+  await page.getByLabel(JOIN).uncheck();
+  await expect(submit).toHaveText('Send message');
+});
+
+test('with the toggle off, an empty form asks for name, email and a message', async ({ page }) => {
+  await openPage(page, '/#join');
+  await page.getByRole('button', { name: 'Send message' }).click();
+  await expect(page.locator('.field-error')).toHaveText([/Enter your name/, /Enter an email address/, /Write a message/]);
   await expect(page.getByLabel('Your name')).toBeFocused();
   await expect(page.locator('#apply-status')).toBeEmpty();
 });
+
+test('with the toggle on, links are required and the message is optional', async ({ page }) => {
+  await openPage(page, '/#join');
+  await fillContact(page);
+  await page.getByLabel(JOIN).check();
+  await page.getByRole('button', { name: 'Send application' }).click();
+  await expect(page.locator('.field-error')).toHaveText([/Add a link/]);
+  await expect(page.getByLabel(LINKS)).toBeFocused();
+});
+
+for (const mode of ['message', 'application']) {
+  test(`with no endpoint set, sending a ${mode} says it has not been sent and shows the fallback address`, async ({ page }) => {
+    const posts = [];
+    page.on('request', (r) => { if (r.method() !== 'GET') posts.push(r.url()); });
+    await openPage(page, '/#join');
+    await fillContact(page);
+    if (mode === 'message') await page.getByLabel('Message').fill('Hello!');
+    else { await page.getByLabel(JOIN).check(); await page.getByLabel(LINKS).fill('https://example.org/my-meetup'); }
+    await page.getByRole('button', { name: mode === 'message' ? 'Send message' : 'Send application' }).click();
+    const status = page.locator('#apply-status');
+    await expect(status).toContainText('Your message has not been sent.');
+    await expect(status.locator('p').last()).toHaveText(`Please email it to ${FALLBACK} instead.`);
+    await expect(status.getByRole('link', { name: FALLBACK })).toHaveAttribute('href', `mailto:${FALLBACK}`);
+    await expect(status).not.toContainText('Thank you');
+    await expect(status).toHaveClass(/is-error/);
+    expect(posts).toEqual([]);
+  });
+}
 
 test('when sending fails, the form says so and shows the fallback address', async ({ page }) => {
   await setEndpoint(page, '/test-endpoint');
   await page.route('**/test-endpoint', (route) => route.fulfill({ status: 500, body: 'error' }));
   await openPage(page, '/#join');
-  await fillValid(page);
-  await page.getByRole('button', { name: 'Send application' }).click();
+  await fillContact(page);
+  await page.getByLabel('Message').fill('Hello!');
+  await page.getByRole('button', { name: 'Send message' }).click();
   const status = page.locator('#apply-status');
-  await expect(status).toContainText('Your application has not been sent. Sending failed.');
+  await expect(status).toContainText('Your message has not been sent. Sending failed.');
   await expect(status).toContainText(FALLBACK);
   await expect(status).not.toContainText('Thank you');
 });
 
-test('when sending works, the form posts the application as JSON and says thank you', async ({ page }) => {
+test('a message posts name, email, message and join: false, with no links', async ({ page }) => {
   await setEndpoint(page, '/test-endpoint');
   let sent;
   await page.route('**/test-endpoint', (route) => {
@@ -72,15 +133,24 @@ test('when sending works, the form posts the application as JSON and says thank 
     return route.fulfill({ status: 201, body: '{}' });
   });
   await openPage(page, '/#join');
-  await fillValid(page);
-  await page.getByLabel(LINKS).fill('https://example.org/my-meetup\nhttps://example.org/second');
+  await fillContact(page);
+  await page.getByLabel('Message').fill('Hello, a question about the network.');
+  await page.getByRole('button', { name: 'Send message' }).click();
+  await expect(page.locator('#apply-status')).toContainText('Thank you. Your message has been sent.');
+  expect(sent).toEqual({ method: 'POST', type: 'application/json', body: { name: 'Sam Example', email: 'sam@example.org', message: 'Hello, a question about the network.', join: false } });
+});
+
+test('an application posts join: true and every link, one per line', async ({ page }) => {
+  await setEndpoint(page, '/test-endpoint');
+  let sent;
+  await page.route('**/test-endpoint', (route) => { sent = route.request().postDataJSON(); return route.fulfill({ status: 201, body: '{}' }); });
+  await openPage(page, '/#join');
+  await fillContact(page);
+  await page.getByLabel(JOIN).check();
+  await page.getByLabel(LINKS).fill('https://example.org/one\n\n  https://example.org/two  \n');
   await page.getByRole('button', { name: 'Send application' }).click();
-  await expect(page.locator('#apply-status')).toContainText('Thank you. Your application has been sent.');
-  expect(sent).toEqual({
-    method: 'POST',
-    type: 'application/json',
-    body: { name: 'Sam Example', email: 'sam@example.org', eventLinks: ['https://example.org/my-meetup', 'https://example.org/second'] },
-  });
+  await expect(page.locator('#apply-status')).toContainText('Thank you. Your message has been sent.');
+  expect(sent).toEqual({ name: 'Sam Example', email: 'sam@example.org', message: '', join: true, eventLinks: ['https://example.org/one', 'https://example.org/two'] });
 });
 
 test('a filled trap field sends nothing and does not claim success', async ({ page }) => {
@@ -88,9 +158,10 @@ test('a filled trap field sends nothing and does not claim success', async ({ pa
   let called = false;
   await page.route('**/test-endpoint', (route) => { called = true; return route.fulfill({ status: 201 }); });
   await openPage(page, '/#join');
-  await fillValid(page);
+  await fillContact(page);
+  await page.getByLabel('Message').fill('Hello!');
   await page.locator('#apply-website').fill('spam', { force: true });
-  await page.getByRole('button', { name: 'Send application' }).click();
+  await page.getByRole('button', { name: 'Send message' }).click();
   await expect(page.locator('#apply-status')).toContainText('has not been sent');
   expect(called).toBe(false);
 });

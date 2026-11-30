@@ -114,12 +114,9 @@
     </section>
 
     <section class="section" id="join" aria-labelledby="join-heading">
-      <h2 class="section-heading" id="join-heading">Join the network</h2>
+      <h2 class="section-heading" id="join-heading">Get in touch / Apply to join</h2>
       <div class="section-body">
-            <p>The network is for people who run tech-for-good communities in the UK. If you run a community and would like to be part of it, you can apply:</p>
-
         <form class="apply" id="apply-form" novalidate>
-          <h3 id="apply-heading">Apply to join</h3>
           <div class="field">
             <label for="apply-name">Your name</label>
             <input id="apply-name" name="name" type="text" autocomplete="name" required>
@@ -130,15 +127,26 @@
             <input id="apply-email" name="email" type="email" autocomplete="email" aria-describedby="apply-email-hint" required>
           </div>
           <div class="field">
-            <label for="apply-links">Links to tech-for-good events you’ve organised</label>
-            <span class="hint" id="apply-links-hint">e.g. event page, meetup group, etc.</span>
-            <textarea id="apply-links" name="eventLinks" rows="3" inputmode="url" placeholder="https://" aria-describedby="apply-links-hint" required></textarea>
+            <label for="apply-message">Message</label>
+            <textarea id="apply-message" name="message" rows="4" required></textarea>
+          </div>
+          <div class="field field-check">
+            <input id="apply-join" name="join" type="checkbox" aria-controls="apply-join-part" aria-expanded="false">
+            <label for="apply-join">I want to join the network</label>
+          </div>
+          <div class="join-part" id="apply-join-part" hidden>
+            <p>The network is for people who run tech-for-good communities in the UK. If you run a community and would like to be part of it, you can apply:</p>
+            <div class="field">
+              <label for="apply-links">Links to tech-for-good events you’ve organised</label>
+              <span class="hint" id="apply-links-hint">e.g. event page, meetup group, etc.</span>
+              <textarea id="apply-links" name="eventLinks" rows="3" inputmode="url" placeholder="https://" aria-describedby="apply-links-hint"></textarea>
+            </div>
           </div>
           <div class="trap" aria-hidden="true">
             <label for="apply-website">Leave this empty</label>
             <input id="apply-website" name="website" type="text" tabindex="-1" autocomplete="off">
           </div>
-          <button type="submit" class="button-primary">Send application</button>
+          <button type="submit" class="button-primary">Send message</button>
           <div class="form-status" id="apply-status" role="status" aria-live="polite" tabindex="-1"></div>
         </form>
       </div>
