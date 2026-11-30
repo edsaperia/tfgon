@@ -14,11 +14,11 @@ test('the intro has no fold button and is always shown', async ({ page }) => {
   await expect(intro.locator('img')).toHaveCount(0);
 });
 
-test('the events list is exactly these six, date and name only, in this order', async ({ page }) => {
+test('the events list is exactly these nine, date and name only, in this order', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-11-29T12:00:00'));
   await openPage(page, '/#events');
   const events = page.locator('#events .event');
-  await expect(events).toHaveCount(6);
+  await expect(events).toHaveCount(9);
   const shown = await events.evaluateAll((es) => es.map((e) => [
     e.querySelector('.event-date').textContent.trim(),
     e.querySelector('.event-title').textContent.trim(),
@@ -31,6 +31,10 @@ test('the events list is exactly these six, date and name only, in this order', 
     ['10 November 2026', 'Organising Tools Workshop'],
     ['2 September 2026', 'Quarterly Online Meeting'],
     ['18–19 May 2026', '2026 Annual Retreat (Newcastle)'],
+    // Three earlier retreats (Ed, 2026-11-30, question 53 a).
+    ['18 May 2024', 'Retreat (London)'],
+    ['13 October 2023', 'Retreat (Manchester)'],
+    ['24 March 2023', 'Retreat (London)'],
   ]);
   // nothing else in each event: no format, place, time or note
   for (const [date, name, all] of shown) expect(all).toBe(`${date}${name}`.replace(/\s+/g, ''));

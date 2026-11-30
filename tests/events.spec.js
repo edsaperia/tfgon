@@ -15,6 +15,9 @@ test('events are split into upcoming and past, newest first, on 27 November 2026
     /^10 November 2026\s*Organising Tools Workshop$/,
     /^2 September 2026\s*Quarterly Online Meeting$/,
     /^18–19 May 2026\s*2026 Annual Retreat \(Newcastle\)$/,
+    /^18 May 2024\s*Retreat \(London\)$/,
+    /^13 October 2023\s*Retreat \(Manchester\)$/,
+    /^24 March 2023\s*Retreat \(London\)$/,
   ]);
 });
 
@@ -25,7 +28,7 @@ test('a quarter-only meeting stays upcoming until its quarter ends', async ({ pa
 });
 
 // Ed, 2026-11-29: on 29 November 2026 the upcoming list holds exactly the
-// Bristol retreat and the 3 March quarterly; Past Events holds the other four.
+// Bristol retreat and the 3 March quarterly; Past Events holds the other seven.
 test('on 29 November 2026, upcoming and past hold exactly these events', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-11-29T12:00:00'));
   await openPage(page, '/#past-events');
@@ -40,5 +43,9 @@ test('on 29 November 2026, upcoming and past hold exactly these events', async (
     ['10 November 2026', 'Organising Tools Workshop'],
     ['2 September 2026', 'Quarterly Online Meeting'],
     ['18–19 May 2026', '2026 Annual Retreat (Newcastle)'],
+    // Three earlier retreats (Ed, 2026-11-30, question 53 a).
+    ['18 May 2024', 'Retreat (London)'],
+    ['13 October 2023', 'Retreat (Manchester)'],
+    ['24 March 2023', 'Retreat (London)'],
   ]);
 });

@@ -6,6 +6,9 @@
     { "name": "Quarterly Online Meeting", "start": "2026-11-25" },
     { "name": "Organising Tools Workshop", "start": "2026-11-10" },
     { "name": "Quarterly Online Meeting", "start": "2026-09-02" },
-    { "name": "2026 Annual Retreat (Newcastle)", "start": "2026-05-18", "end": "2026-05-19" }
+    { "name": "2026 Annual Retreat (Newcastle)", "start": "2026-05-18", "end": "2026-05-19" },
+    { "name": "Retreat (London)", "start": "2024-05-18" },
+    { "name": "Retreat (Manchester)", "start": "2023-10-13" },
+    { "name": "Retreat (London)", "start": "2023-03-24" }
   ]
 }

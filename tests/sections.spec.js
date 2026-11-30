@@ -82,7 +82,7 @@ test('the only folds are Past Events, the directory entries and the past communi
 // buttons as wide as the boxes in their list, with the chevron on the left, a count
 // from the data, no rule above, each under the list it belongs to.
 const MORE = [
-  { name: 'Past Events', section: '#past-events', list: '#events-past', count: 4, under: '#events-upcoming' },
+  { name: 'Past Events', section: '#past-events', list: '#events-past', count: 7, under: '#events-upcoming' },
   { name: 'Communities that helped build the network', section: '.past', list: '#past-list', count: 7, under: '#community-list' },
 ];
 for (const fold of MORE) {
