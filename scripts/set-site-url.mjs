@@ -1,5 +1,5 @@
 // Switches the site's absolute address (used by link previews) in one go.
-// At launch: `npm run set-site-url -- https://techforgoodorganisers.uk/`
+// Set at launch (2026-12-04): `npm run set-site-url -- https://www.techforgoodorganisers.uk/`
 // It rewrites docs/index.html: the marked `<!-- site-url: ... -->` line and
 // every URL that starts with the old address.
 import { readFileSync, writeFileSync } from 'node:fs';
