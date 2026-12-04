@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tech for Good Organisers Network</title>
+  <meta name="description" content="Bringing together people who run tech-for-good communities across the UK.">
+  <!-- The site's address for link previews. At launch, switch every use in one go:
+       npm run set-site-url -- https://www.techforgoodorganisers.uk/ -->
+  <!-- site-url: https://www.techforgoodorganisers.uk/ -->
+  <link rel="canonical" href="https://www.techforgoodorganisers.uk/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Tech for Good Organisers Network">
+  <meta property="og:title" content="Tech for Good Organisers Network">
+  <meta property="og:description" content="Bringing together people who run tech-for-good communities across the UK.">
+  <meta property="og:url" content="https://www.techforgoodorganisers.uk/">
+  <meta property="og:image" content="https://www.techforgoodorganisers.uk/img/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The network's mark and name, with four photos of members at meetups and dinners.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Tech for Good Organisers Network">
+  <meta name="twitter:description" content="Bringing together people who run tech-for-good communities across the UK.">
+  <meta name="twitter:image" content="https://www.techforgoodorganisers.uk/img/og-image.png">
+  <link rel="icon" type="image/svg+xml" href="img/mark-small.svg">
+  <link rel="icon" type="image/png" sizes="16x16" href="img/icon-16.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="img/icon-32.png">
+  <link rel="apple-touch-icon" type="image/png" sizes="180x180" href="img/apple-touch-icon.png">
+  <link rel="preload" href="fonts/outfit-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/outfit-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/instrument-serif-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/site.css">
+  <script src="js/config.js" defer></script>
+  <script src="js/site.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to the content</a>
+
+  <div class="collage" id="collage">
+    <div class="collage-grid">
+      <section class="collage-statement" id="intro" aria-labelledby="site-name">
+        <div class="statement-inner">
+        <img class="statement-mark" src="img/mark-plain.svg" alt="" width="88" height="96">
+        <h1 class="visually-hidden" id="site-name">Tech for Good Organisers Network</h1>
+        <blockquote class="purpose">
+        <p class="lockup"><span class="ln ln-bold">Tech for Good</span> <span class="ln ln-bold">Organisers Network UK</span> <span class="ln ln-regular">brings together people running</span> <span class="ln ln-italic">tech for good communities</span> <span class="ln ln-regular">to share knowledge,</span> <span class="ln ln-regular">strengthen existing networks,</span> <span class="ln ln-regular">and support new ones</span> <span class="ln ln-regular">so the movement can have</span> <span class="ln ln-italic">real, lasting impact.</span></p>
+      </blockquote>
+        </div>
+      </section>
+      <div class="tile tile-tyne"><img class="collage-photo photo-tyne" src="img/members-tyne-bridge.jpg" width="1200" height="900" alt="About ten network members smiling together on the quayside under the Tyne Bridge in Newcastle."></div>
+      <div class="tile tile-studio"><img class="collage-photo photo-studio" src="img/members-studio-group.jpg" width="1200" height="800" alt="A large group of about thirty network members on sofas and a rug under a “4th Floor Studio” sign, smiling at the camera."></div>
+      <div class="tile tile-library"><img class="collage-photo photo-library" src="img/members-library-gates.jpg" width="1000" height="530" alt="Twelve network members standing in a row between tall iron gate posts outside a stone library building."></div>
+      <div class="tile tile-street"><img class="collage-photo photo-street" src="img/members-street.jpg" width="1200" height="550" alt="Members of the Tech for Good Organisers Network smiling and pulling faces for the camera on a street at night, in 2022."></div>
+      <div class="tile tile-dinner"><img class="collage-photo photo-dinner" src="img/members-dinner.jpg" width="800" height="588" alt="About ten network members round a long dinner table, raising their drinks and smiling at the camera."></div>
+      <div class="tile tile-table"><img class="collage-photo photo-table" src="img/members-table.jpg" width="640" height="738" alt="A group of network members around a long table in a bar, smiling at the camera."></div>
+      <div class="tile tile-thirdsectorlab"><img class="collage-photo photo-thirdsectorlab" src="img/thirdsectorlab-event.jpg" width="1100" height="828" alt="An audience on tiered seating listening at an event, beside a ThirdSectorLab banner."></div>
+    </div>
+  </div>
+
+  <main id="main" class="wrap">
+
+
+    <section class="section" id="events" aria-labelledby="events-heading">
+      <h2 class="section-heading" id="events-heading">Upcoming Events</h2>
+      <ul class="event-list" id="events-upcoming"><li class="loading">Loading events…</li></ul>
+      <section class="past-events" id="past-events" aria-labelledby="past-events-heading">
+        <h3 class="fold-heading" id="past-events-heading"><button type="button" class="fold-toggle fold-more" aria-expanded="false" aria-controls="past-events-body"><span class="fold-chevron" aria-hidden="true"></span><span class="fold-label">Past Events</span></button></h3>
+        <div class="fold-body" id="past-events-body">
+          <ul class="event-list event-list-past" id="events-past"></ul>
+        </div>
+      </section>
+    </section>
+
+    <section class="section" id="directory" aria-labelledby="directory-heading">
+      <h2 class="section-heading" id="directory-heading">Directory</h2>
+      <div class="section-body">
+        <div class="directory-layout">
+          <div class="map" id="map">
+            <!-- map:start -->
+        <svg class="map-drawing" viewBox="0.6 0.3 8.9 9.4" role="img" aria-labelledby="map-title">
+          <title id="map-title">The network's mark, a low-poly map of the UK, with a circle for each community</title>
+          <polygon points="4.885,0.600 3.969,2.158 3.510,1.242" fill="#FF2E88" stroke="#FF2E88" stroke-width="0.02" stroke-linejoin="round"/>
+          <polygon points="4.885,0.600 5.802,1.975 6.375,0.783" fill="#1EBEFF" stroke="#1EBEFF" stroke-width="0.02" stroke-linejoin="round"/>
+          <polygon points="5.802,1.975 4.198,3.625 5.802,3.717" fill="#FF2E88" stroke="#FF2E88" stroke-width="0.02" stroke-linejoin="round"/>
+          <polygon points="5.802,1.975 5.802,3.717 6.719,2.800" fill="#22F2A0" stroke="#22F2A0" stroke-width="0.02" stroke-linejoin="round"/>
+          <polygon points="4.885,0.600 3.969,2.158 5.802,1.975" fill="#22F2A0" stroke="#22F2A0" stroke-width="0.02" stroke-linejoin="round"/>
+          <polygon points="6.604,4.633 4.885,4.725 5.802,3.717" fill="#22F2A0" stroke="#22F2A0" stroke-width="0.02" stroke-linejoin="round"/>
+          <polygon points="7.521,5.825 8.781,6.742 8.208,7.658" fill="#FF2E88" stroke="#FF2E88" stroke-width="0.02" stroke-linejoin="round"/>
+          <polygon points="7.521,5.825 5.115,5.642 6.032,6.717" fill="#FFE41F" stroke="#FFE41F" stroke-width="0.02" stroke-linejoin="round"/>
+          <polygon points="8.208,7.658 9.010,8.208 6.604,8.575" fill="#FF2E88" stroke="#FF2E88" stroke-width="0.02" stroke-linejoin="round"/>
+          <polygon points="4.312,8.758 5.229,7.842 6.604,8.575" fill="#22F2A0" stroke="#22F2A0" stroke-width="0.02" stroke-linejoin="round"/>
+          <polygon points="4.312,8.758 2.594,9.400 3.969,8.025" fill="#1EBEFF" stroke="#1EBEFF" stroke-width="0.02" stroke-linejoin="round"/>
+          <polygon points="6.604,8.575 6.032,6.717 5.229,7.842" fill="#1EBEFF" stroke="#1EBEFF" stroke-width="0.02" stroke-linejoin="round"/>
+          <polygon points="4.312,8.758 5.229,7.842 3.969,8.025" fill="#FFE41F" stroke="#FFE41F" stroke-width="0.02" stroke-linejoin="round"/>
+          <polygon points="5.229,7.842 6.032,6.717 4.427,6.467" fill="#22F2A0" stroke="#22F2A0" stroke-width="0.02" stroke-linejoin="round"/>
+          <polygon points="5.229,7.842 4.427,6.467 3.625,7.292" fill="#FF2E88" stroke="#FF2E88" stroke-width="0.02" stroke-linejoin="round"/>
+          <polygon points="4.427,6.467 5.115,5.642 6.032,6.717" fill="#1EBEFF" stroke="#1EBEFF" stroke-width="0.02" stroke-linejoin="round"/>
+          <polygon points="6.604,8.575 6.032,6.717 8.208,7.658" fill="#FFE41F" stroke="#FFE41F" stroke-width="0.02" stroke-linejoin="round"/>
+          <polygon points="4.427,6.467 5.115,5.642 3.854,5.825" fill="#FFE41F" stroke="#FFE41F" stroke-width="0.02" stroke-linejoin="round"/>
+          <polygon points="7.521,5.825 5.115,5.642 6.604,4.633" fill="#FF2E88" stroke="#FF2E88" stroke-width="0.02" stroke-linejoin="round"/>
+          <polygon points="5.115,5.642 6.604,4.633 4.885,4.725" fill="#1EBEFF" stroke="#1EBEFF" stroke-width="0.02" stroke-linejoin="round"/>
+          <polygon points="4.885,4.725 3.969,4.358 4.198,3.625" fill="#FF2E88" stroke="#FF2E88" stroke-width="0.02" stroke-linejoin="round"/>
+          <polygon points="5.802,1.975 4.198,3.625 3.969,2.158" fill="#FFE41F" stroke="#FFE41F" stroke-width="0.02" stroke-linejoin="round"/>
+          <polygon points="4.198,3.625 3.281,3.075 3.969,2.158" fill="#1EBEFF" stroke="#1EBEFF" stroke-width="0.02" stroke-linejoin="round"/>
+          <polygon points="4.198,3.625 5.802,3.717 4.885,4.725" fill="#FFE41F" stroke="#FFE41F" stroke-width="0.02" stroke-linejoin="round"/>
+          <polygon points="6.032,6.717 7.521,5.825 8.208,7.658" fill="#22F2A0" stroke="#22F2A0" stroke-width="0.02" stroke-linejoin="round"/>
+          <polygon points="1.104,3.992 2.021,5.275 2.938,4.725" fill="#FFE41F" stroke="#FFE41F" stroke-width="0.02" stroke-linejoin="round"/>
+          <polygon points="1.104,3.992 2.938,4.725 2.594,3.717" fill="#FF2E88" stroke="#FF2E88" stroke-width="0.02" stroke-linejoin="round"/>
+          <polygon points="1.104,3.992 2.021,5.275 0.990,4.817" fill="#22F2A0" stroke="#22F2A0" stroke-width="0.02" stroke-linejoin="round"/>
+        </svg>
+        <!-- map:end -->
+            <div class="map-pins" id="map-pins"></div>
+          </div>
+          <div class="directory-list">
+            <ul class="community-list" id="community-list"><li class="loading">Loading the directory…</li></ul>
+            <section class="past" aria-labelledby="past-heading">
+              <h3 class="fold-heading" id="past-heading"><button type="button" class="fold-toggle fold-more" aria-expanded="false" aria-controls="past-body"><span class="fold-chevron" aria-hidden="true"></span><span class="fold-label">Inactive Communities</span></button></h3>
+            </section>
+          </div>
+          <svg class="leader-lines" id="leader-lines" aria-hidden="true" focusable="false"></svg>
+        </div>
+        <!-- The inactive communities open below the map and list, as a full-width
+             grid of cards (Ed, 2026-11-30); their fold button stays in the list. -->
+        <div class="fold-body past-body" id="past-body">
+          <ul class="past-list" id="past-list"></ul>
+        </div>
+
+      </div>
+    </section>
+
+    <section class="section" id="join" aria-labelledby="join-heading">
+      <h2 class="section-heading" id="join-heading">Get in touch / Apply to join</h2>
+      <div class="section-body">
+        <form class="apply" id="apply-form" novalidate>
+          <div class="field">
+            <label for="apply-name">Your name</label>
+            <input id="apply-name" name="name" type="text" autocomplete="name" required>
+          </div>
+          <div class="field">
+            <label for="apply-email">Email address</label>
+            <span class="hint" id="apply-email-hint">We’ll use this to reply to you.</span>
+            <input id="apply-email" name="email" type="email" autocomplete="email" aria-describedby="apply-email-hint" required>
+          </div>
+          <div class="field">
+            <label for="apply-message">Message</label>
+            <textarea id="apply-message" name="message" rows="4" required></textarea>
+          </div>
+          <div class="field field-check">
+            <input id="apply-join" name="join" type="checkbox" aria-controls="apply-join-part" aria-expanded="false">
+            <label for="apply-join">I want to join the network</label>
+          </div>
+          <div class="join-part" id="apply-join-part" hidden>
+            <p>The network is for people who run tech-for-good communities in the UK. If you run a community and would like to be part of it, you can apply:</p>
+            <div class="field">
+              <label for="apply-group">Your group’s name (optional)</label>
+              <input id="apply-group" name="groupName" type="text" autocomplete="organization" maxlength="120">
+            </div>
+            <div class="field">
+              <label for="apply-postcode">Postcode (optional)</label>
+              <span class="hint" id="apply-postcode-hint">So we can put you in touch with the nearest organiser.</span>
+              <input id="apply-postcode" name="postcode" type="text" autocomplete="postal-code" maxlength="10" aria-describedby="apply-postcode-hint">
+            </div>
+            <div class="field">
+              <label for="apply-links">Links to tech-for-good events you’ve organised</label>
+              <span class="hint" id="apply-links-hint">e.g. event page, meetup group, etc.</span>
+              <textarea id="apply-links" name="eventLinks" rows="3" inputmode="url" placeholder="https://" aria-describedby="apply-links-hint"></textarea>
+            </div>
+          </div>
+          <div class="trap" aria-hidden="true">
+            <label for="apply-website">Leave this empty</label>
+            <input id="apply-website" name="website" type="text" tabindex="-1" autocomplete="off">
+          </div>
+          <button type="submit" class="button-primary">Send message</button>
+          <div class="form-status" id="apply-status" role="status" aria-live="polite" tabindex="-1"></div>
+        </form>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer wrap">
+    <img class="footer-mark" src="img/mark-plain.svg" alt="" width="88" height="96">
+    <span class="footer-name">Tech for Good Organisers Network</span>
+    <a class="footer-source" href="https://github.com/edsaperia/tfgon">Source on GitHub</a>
+  </footer>
+
+</body>
+</html>
