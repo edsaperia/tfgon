@@ -142,7 +142,9 @@ test('a message posts name, email, message and join: false, with no links', asyn
   await page.getByLabel('Message').fill('Hello, a question about the network.');
   await page.getByRole('button', { name: 'Send message' }).click();
   await expect(page.locator('#apply-status')).toContainText('Thank you. Your message has been sent.');
-  expect(sent).toEqual({ method: 'POST', type: 'application/json', body: { name: 'Sam Example', email: 'sam@example.org', message: 'Hello, a question about the network.', join: false } });
+  // elapsedMs: whole milliseconds since the form was ready, for the bot time check (Ed, 2026-12-04, question 67 a)
+  expect(Number.isInteger(sent.body.elapsedMs) && sent.body.elapsedMs >= 0, JSON.stringify(sent.body)).toBe(true);
+  expect(sent).toEqual({ method: 'POST', type: 'application/json', body: { name: 'Sam Example', email: 'sam@example.org', message: 'Hello, a question about the network.', join: false, elapsedMs: sent.body.elapsedMs } });
 });
 
 test('an application posts join: true and every link, one per line', async ({ page }) => {
@@ -155,7 +157,8 @@ test('an application posts join: true and every link, one per line', async ({ pa
   await page.getByLabel(LINKS).fill('https://example.org/one\n\n  https://example.org/two  \n');
   await page.getByRole('button', { name: 'Send application' }).click();
   await expect(page.locator('#apply-status')).toContainText('Thank you. Your message has been sent.');
-  expect(sent).toEqual({ name: 'Sam Example', email: 'sam@example.org', message: '', join: true, eventLinks: ['https://example.org/one', 'https://example.org/two'] });
+  expect(Number.isInteger(sent.elapsedMs) && sent.elapsedMs >= 0, JSON.stringify(sent)).toBe(true);
+  expect(sent).toEqual({ name: 'Sam Example', email: 'sam@example.org', message: '', join: true, eventLinks: ['https://example.org/one', 'https://example.org/two'], elapsedMs: sent.elapsedMs });
 });
 
 test('a filled trap field sends nothing and does not claim success', async ({ page }) => {

@@ -483,6 +483,9 @@
     var linksBox = document.getElementById('apply-links');
     var submit = form.querySelector('button[type="submit"]');
     var messageBox = document.getElementById('apply-message');
+    // When the form became usable: sent as elapsedMs, so the intake function
+    // can drop anything sent in under 3 seconds (Ed, 2026-12-04, question 67 a).
+    var readyAt = (window.performance && performance.now) ? performance.now() : Date.now();
     // "I want to join the network" reveals the application part (Ed, 2026-11-30).
     var joinBox = document.getElementById('apply-join');
     var joinPart = document.getElementById('apply-join-part');
@@ -534,6 +537,8 @@
       if (problems.length) return null;
       var sent = { name: name.value.trim(), email: email.value.trim(), message: message, join: joining };
       if (joining) sent.eventLinks = links;
+      var now = (window.performance && performance.now) ? performance.now() : Date.now();
+      sent.elapsedMs = Math.max(0, Math.round(now - readyAt));
       return sent;
     }
 
