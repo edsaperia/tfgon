@@ -18,7 +18,7 @@ function pngSize(file) {
 const meta = (page, attr, key) => page.locator(`head meta[${attr}="${key}"]`).getAttribute('content');
 
 test('the site address is written once, as a marked line, and every absolute URL uses it', async () => {
-  expect(SITE).toBe('https://edsaperia.github.io/tfgon/');
+  expect(SITE).toBe('https://www.techforgoodorganisers.uk/');
   // absolute addresses in the head's tags (not comments, not the form's placeholder)
   const head = html.slice(0, html.indexOf('</head>')).replace(/<!--[\s\S]*?-->/g, '');
   const absolute = [...head.matchAll(/(?:content|href)="(https?:\/\/[^"]+)"/g)].map((m) => m[1]);
