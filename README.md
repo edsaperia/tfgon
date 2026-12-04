@@ -4,7 +4,7 @@ The public website of the **Tech for Good Organisers Network (TFGON)**: organise
 
 - **The site** is static and lives in [`docs/`](docs/). GitHub Pages serves it from `main` at <https://www.techforgoodorganisers.uk/>.
 - **Events and the directory** are plain data files: [`docs/data/events.json`](https://github.com/edsaperia/tfgon/blob/main/docs/data/events.json) and [`docs/data/communities.json`](https://github.com/edsaperia/tfgon/blob/main/docs/data/communities.json). Each starts with an `_about` note explaining its fields.
-- **Design:** the logo, palette, typefaces and place icons (with their style guide) are worked out in [`design/` on the `design-v1` branch](https://github.com/edsaperia/tfgon/tree/design-v1/design) ([PR #3](https://github.com/edsaperia/tfgon/pull/3)).
+- **Design:** the logo, palette, typefaces and place icons (with their style guide) are in [`design/`](design/) (merged from PR #3).
 
 ## The private side: `edsaperia/tfgon-internal`
 
