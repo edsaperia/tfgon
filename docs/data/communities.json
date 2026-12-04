@@ -31,7 +31,7 @@
         "x": 6.0,
         "y": 4.95
       },
-      "organisers": []
+      "organisers": [{"name": "Hannah Underwood", "email": "", "photo": ""}]
     },
     {
       "id": "north-west-england",
@@ -44,7 +44,7 @@
         "x": 5.4,
         "y": 6.05
       },
-      "organisers": []
+      "organisers": [{"name": "Simon Davey", "email": "", "photo": ""}]
     },
     {
       "id": "tech-for-good-cymru",
