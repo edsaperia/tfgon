@@ -260,7 +260,7 @@ main { padding-top: 1rem; padding-bottom: 2rem; }
 .field { margin: 0 0 1.25rem; padding: 0; border: 0; min-width: 0; }
 .field label, .field legend { display: block; font-weight: 700; padding: 0; }
 .hint { display: block; color: var(--text-soft); font-size: 0.95rem; }
-.apply input[type="text"], .apply input[type="email"], .apply textarea {
+.apply input[type="text"], .apply input[type="email"], .apply textarea { /* the postcode is a text input too */
   width: 100%; margin-top: 0.35rem; padding: 0.6rem 0.7rem;
   font: inherit; color: var(--text); background: var(--sunken);
   border: 2px solid var(--text-soft); border-radius: 6px;

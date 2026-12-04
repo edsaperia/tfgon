@@ -40,7 +40,7 @@ test('the section is headed "Get in touch / Apply to join", and #contact leads t
 test('the fields are name, email, message, the join toggle, links (inside the toggle) and the trap', async ({ page }) => {
   await openPage(page, '/#join');
   const names = await page.locator('#apply-form input, #apply-form textarea').evaluateAll((i) => i.map((n) => n.name));
-  expect(names).toEqual(['name', 'email', 'message', 'join', 'eventLinks', 'website']);
+  expect(names).toEqual(['name', 'email', 'message', 'join', 'postcode', 'eventLinks', 'website']); // postcode: Ed, 2026-12-04
   await expect(page.getByLabel('Message')).toHaveJSProperty('tagName', 'TEXTAREA');
   await expect(page.getByLabel(JOIN)).toHaveAttribute('type', 'checkbox');
   await expect(page.getByLabel(JOIN)).not.toBeChecked();
@@ -172,4 +172,48 @@ test('a filled trap field sends nothing and does not claim success', async ({ pa
   await page.getByRole('button', { name: 'Send message' }).click();
   await expect(page.locator('#apply-status')).toContainText('has not been sent');
   expect(called).toBe(false);
+});
+
+// Ed, 2026-12-04 (question 68 b): an optional postcode inside the join part,
+// so the network can put an applicant in touch with the nearest organiser.
+const POSTCODE = 'Postcode (optional)';
+test('the optional postcode field shows only when joining', async ({ page }) => {
+  await openPage(page, '/#join');
+  const field = page.getByLabel(POSTCODE);
+  await expect(field).toBeHidden();
+  await page.getByLabel(JOIN).check();
+  await expect(field).toBeVisible();
+  await expect(field).toHaveAttribute('autocomplete', 'postal-code');
+  await expect(field).toHaveAttribute('maxlength', '10');
+  await expect(field).not.toHaveAttribute('required', /.*/);
+  await expect(page.getByText('So we can put you in touch with the nearest organiser.')).toBeVisible();
+});
+
+test('an application with a postcode sends it, trimmed', async ({ page }) => {
+  await setEndpoint(page, '/test-endpoint');
+  let sent;
+  await page.route('**/test-endpoint', (route) => { sent = route.request().postDataJSON(); return route.fulfill({ status: 201, body: '{}' }); });
+  await openPage(page, '/#join');
+  await fillContact(page);
+  await page.getByLabel(JOIN).check();
+  await page.getByLabel(POSTCODE).fill('  BS1 4DJ ');
+  await page.getByLabel(LINKS).fill('https://example.org/one');
+  await page.getByRole('button', { name: 'Send application' }).click();
+  await expect(page.locator('#apply-status')).toContainText('Thank you. Your message has been sent.');
+  expect(sent.postcode).toBe('BS1 4DJ');
+});
+
+test('a message never sends a postcode, even one typed before unticking', async ({ page }) => {
+  await setEndpoint(page, '/test-endpoint');
+  let sent;
+  await page.route('**/test-endpoint', (route) => { sent = route.request().postDataJSON(); return route.fulfill({ status: 201, body: '{}' }); });
+  await openPage(page, '/#join');
+  await fillContact(page);
+  await page.getByLabel(JOIN).check();
+  await page.getByLabel(POSTCODE).fill('BS1');
+  await page.getByLabel(JOIN).uncheck();
+  await page.getByLabel('Message').fill('Hello!');
+  await page.getByRole('button', { name: 'Send message' }).click();
+  await expect(page.locator('#apply-status')).toContainText('Thank you. Your message has been sent.');
+  expect('postcode' in sent).toBe(false);
 });

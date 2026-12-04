@@ -152,6 +152,11 @@
           <div class="join-part" id="apply-join-part" hidden>
             <p>The network is for people who run tech-for-good communities in the UK. If you run a community and would like to be part of it, you can apply:</p>
             <div class="field">
+              <label for="apply-postcode">Postcode (optional)</label>
+              <span class="hint" id="apply-postcode-hint">So we can put you in touch with the nearest organiser.</span>
+              <input id="apply-postcode" name="postcode" type="text" autocomplete="postal-code" maxlength="10" aria-describedby="apply-postcode-hint">
+            </div>
+            <div class="field">
               <label for="apply-links">Links to tech-for-good events you’ve organised</label>
               <span class="hint" id="apply-links-hint">e.g. event page, meetup group, etc.</span>
               <textarea id="apply-links" name="eventLinks" rows="3" inputmode="url" placeholder="https://" aria-describedby="apply-links-hint"></textarea>

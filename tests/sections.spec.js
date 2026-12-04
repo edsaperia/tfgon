@@ -141,7 +141,7 @@ test('the form fields\' borders contrast 3:1 with the page', async ({ page }) =>
     page: getComputedStyle(document.body).backgroundColor,
     borders: Array.from(document.querySelectorAll('#apply-form input[type="text"]:not([tabindex="-1"]), #apply-form input[type="email"], #apply-form textarea')).map((n) => getComputedStyle(n).borderTopColor),
   }));
-  expect(colours.borders.length).toBe(4); // name, email, message, links (Ed added the message, 2026-11-30)
+  expect(colours.borders.length).toBe(5); // name, email, message, postcode, links (Ed added the postcode, 2026-12-04)
   for (const b of colours.borders) {
     const [x, y] = [lum(b), lum(colours.page)].sort((p, q) => q - p);
     expect((x + 0.05) / (y + 0.05)).toBeGreaterThanOrEqual(3);

@@ -537,6 +537,9 @@
       if (problems.length) return null;
       var sent = { name: name.value.trim(), email: email.value.trim(), message: message, join: joining };
       if (joining) sent.eventLinks = links;
+      // optional; only when joining (Ed, 2026-12-04, question 68 b)
+      var postcode = form.elements.postcode.value.trim().slice(0, 10);
+      if (joining && postcode) sent.postcode = postcode;
       var now = (window.performance && performance.now) ? performance.now() : Date.now();
       sent.elapsedMs = Math.max(0, Math.round(now - readyAt));
       return sent;
