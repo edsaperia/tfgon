@@ -10,7 +10,7 @@ test('events are split into upcoming and past, newest first, on 27 November 2026
   await page.clock.setFixedTime(new Date('2026-11-27T12:00:00'));
   await openPage(page, '/#events');
   await expect(page.locator('#events-upcoming .event')).toHaveText([
-    /^Q2 2027\s*2027 Retreat \(Bristol\)/,
+    /^29–30 April 2027\s*2027 Retreat \(Bristol\)/,
     /^3 March 2027\s*Quarterly Online Meeting/,
   ]);
   await expect(page.locator('#events-past .event')).toHaveText([
@@ -25,10 +25,28 @@ test('events are split into upcoming and past, newest first, on 27 November 2026
   ]);
 });
 
-test('a quarter-only meeting stays upcoming until its quarter ends', async ({ page }) => {
-  await page.clock.setFixedTime(new Date('2027-06-30T12:00:00'));
+// The 2027 retreat's dates (Ed, 2026-12-04): 29–30 April 2027.
+test('a multi-day meeting stays upcoming until the day after it ends', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2027-04-30T12:00:00'));
   await openPage(page, '/#events');
-  await expect(page.locator('#events-upcoming .event')).toHaveText([/^Q2 2027\s*2027 Retreat \(Bristol\)/]);
+  await expect(page.locator('#events-upcoming .event')).toHaveText([/^29–30 April 2027\s*2027 Retreat \(Bristol\)/]);
+  await page.clock.setFixedTime(new Date('2027-05-01T12:00:00'));
+  await page.reload();
+  await page.locator('#events-upcoming').waitFor({ state: 'attached' });
+  await expect(page.locator('#events-upcoming .event')).toHaveCount(0);
+});
+
+// No real event is quarter-only any more, so this one is test data.
+test('a quarter-only meeting shows its quarter and stays upcoming until the quarter ends', async ({ page }) => {
+  await page.route('**/data/events.json', (route) => route.fulfill({ contentType: 'application/json', body: JSON.stringify({ events: [
+    { name: 'Test Meeting', quarter: '2027-Q3' } ] }) }));
+  await page.clock.setFixedTime(new Date('2027-09-30T12:00:00'));
+  await openPage(page, '/#events');
+  await expect(page.locator('#events-upcoming .event')).toHaveText([/^Q3 2027\s*Test Meeting/]);
+  await page.clock.setFixedTime(new Date('2027-10-01T12:00:00'));
+  await page.reload();
+  await page.locator('#events-upcoming').waitFor({ state: 'attached' });
+  await expect(page.locator('#events-upcoming .event')).toHaveCount(0);
 });
 
 // Ed, 2026-11-29: on 29 November 2026 the upcoming list holds exactly the
@@ -39,7 +57,7 @@ test('on 29 November 2026, upcoming and past hold exactly these events', async (
   const read = (sel) => page.locator(sel).evaluateAll((es) => es.map((e) => [
     e.querySelector('.event-date').textContent.trim(), e.querySelector('.event-title').textContent.trim()]));
   expect(await read('#events-upcoming .event')).toEqual([
-    ['Q2 2027', '2027 Retreat (Bristol)'],
+    ['29–30 April 2027', '2027 Retreat (Bristol)'],
     ['3 March 2027', 'Quarterly Online Meeting'],
   ]);
   expect(await read('#events-past .event')).toEqual([

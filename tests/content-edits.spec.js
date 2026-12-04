@@ -16,7 +16,7 @@ test('the intro has no fold button and is always shown', async ({ page }) => {
 
 // Ed, 2026-12-04: a sentence about each event, under its name (was date and name only).
 const ABOUT = [
-  ['Q2 2027', '2027 Retreat (Bristol)', 'Our in-person gathering for 2027, hosted in Bristol by Tech4Good South West.'],
+  ['29–30 April 2027', '2027 Retreat (Bristol)', 'Our in-person gathering for 2027, hosted in Bristol by Tech4Good South West.'],
   ['3 March 2027', 'Quarterly Online Meeting', 'Members meet online to share news and plan the months ahead.'],
   ['25 November 2026', 'Quarterly Online Meeting', 'Members voted the network’s public profile their top topic, and this website came out of it.'],
   ['11 November 2026', 'Organising Tools Workshop', 'A lunch-and-learn hosted by CAST, where organisers shared the tools, AI and otherwise, that help them run their communities.'],
