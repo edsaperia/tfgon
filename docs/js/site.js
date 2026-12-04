@@ -491,11 +491,13 @@
     // "I want to join the network" reveals the application part (Ed, 2026-11-30).
     var joinBox = document.getElementById('apply-join');
     var joinPart = document.getElementById('apply-join-part');
+    var groupBox = document.getElementById('apply-group');
     function syncJoin() {
       var on = joinBox.checked;
       joinBox.setAttribute('aria-expanded', String(on));
       joinPart.hidden = !on;
       linksBox.required = on;
+      groupBox.required = on;
       messageBox.required = !on;
       submit.textContent = on ? 'Send application' : 'Send message';
     }
@@ -528,6 +530,8 @@
       var message = messageBox.value.trim();
       if (!joining && !message) problems.push([messageBox, 'Write a message.']);
       var links = linksBox.value.split(/\r?\n/).map(function (line) { return line.trim(); }).filter(Boolean);
+      var groupName = groupBox.value.trim();
+      if (joining && !groupName) problems.push([groupBox, 'Enter your group’s name.']);
       if (joining) {
         if (!links.length) problems.push([linksBox, 'Add a link to at least one event you’ve organised.']);
         else if (links.some(function (l) { return !/^https?:\/\/\S+\.\S+$/.test(l); })) {
@@ -538,7 +542,7 @@
       if (problems.length) problems[0][0].focus();
       if (problems.length) return null;
       var sent = { name: name.value.trim(), email: email.value.trim(), message: message, join: joining };
-      if (joining) sent.eventLinks = links;
+      if (joining) { sent.groupName = groupName; sent.eventLinks = links; } // groupName: Ed, 2026-12-04
       // optional; only when joining (Ed, 2026-12-04, question 68 b)
       var postcode = form.elements.postcode.value.trim().slice(0, 10);
       if (joining && postcode) sent.postcode = postcode;

@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { openPage } = require('./helpers');
+const { openPage, LIVE_ENDPOINT } = require('./helpers');
 
 // The join form became a general contact form with a join toggle (Ed,
 // 2026-11-30, question 56 a). Expected values are written by hand.
@@ -7,6 +7,8 @@ const FALLBACK = 'ed@newspeak.house'; // Ed's choice (2026-11-29)
 const HEADING = 'Get in touch / Apply to join';
 const LINKS = 'Links to tech-for-good events you’ve organised';
 const JOIN = 'I want to join the network';
+const GROUP = 'Your group’s name'; // Ed, 2026-12-04
+const POSTCODE = 'Postcode (optional)';
 const INTRO = 'The network is for people who run tech-for-good communities in the UK. If you run a community and would like to be part of it, you can apply:';
 
 async function fillContact(page) {
@@ -40,7 +42,7 @@ test('the section is headed "Get in touch / Apply to join", and #contact leads t
 test('the fields are name, email, message, the join toggle, links (inside the toggle) and the trap', async ({ page }) => {
   await openPage(page, '/#join');
   const names = await page.locator('#apply-form input, #apply-form textarea').evaluateAll((i) => i.map((n) => n.name));
-  expect(names).toEqual(['name', 'email', 'message', 'join', 'postcode', 'eventLinks', 'website']); // postcode: Ed, 2026-12-04
+  expect(names).toEqual(['name', 'email', 'message', 'join', 'groupName', 'postcode', 'eventLinks', 'website']); // groupName and postcode: Ed, 2026-12-04
   await expect(page.getByLabel('Message')).toHaveJSProperty('tagName', 'TEXTAREA');
   await expect(page.getByLabel(JOIN)).toHaveAttribute('type', 'checkbox');
   await expect(page.getByLabel(JOIN)).not.toBeChecked();
@@ -89,23 +91,25 @@ test('with the toggle off, an empty form asks for name, email and a message', as
   await expect(page.locator('#apply-status')).toBeEmpty();
 });
 
-test('with the toggle on, links are required and the message is optional', async ({ page }) => {
+test('with the toggle on, the group name and links are required and the message is optional', async ({ page }) => {
   await openPage(page, '/#join');
   await fillContact(page);
   await page.getByLabel(JOIN).check();
   await page.getByRole('button', { name: 'Send application' }).click();
-  await expect(page.locator('.field-error')).toHaveText([/Add a link/]);
-  await expect(page.getByLabel(LINKS)).toBeFocused();
+  await expect(page.locator('.field-error')).toHaveText([/Enter your group’s name/, /Add a link/]);
+  await expect(page.getByLabel(GROUP)).toBeFocused();
+  await expect(page.locator('#apply-status')).toBeEmpty();
 });
 
 for (const mode of ['message', 'application']) {
   test(`with no endpoint set, sending a ${mode} says it has not been sent and shows the fallback address`, async ({ page }) => {
+    await setEndpoint(page, ''); // config.js now holds the live address (2026-12-04); this case blanks it
     const posts = [];
     page.on('request', (r) => { if (r.method() !== 'GET') posts.push(r.url()); });
     await openPage(page, '/#join');
     await fillContact(page);
     if (mode === 'message') await page.getByLabel('Message').fill('Hello!');
-    else { await page.getByLabel(JOIN).check(); await page.getByLabel(LINKS).fill('https://example.org/my-meetup'); }
+    else { await page.getByLabel(JOIN).check(); await page.getByLabel(GROUP).fill('Tech for Good Example'); await page.getByLabel(LINKS).fill('https://example.org/my-meetup'); }
     await page.getByRole('button', { name: mode === 'message' ? 'Send message' : 'Send application' }).click();
     const status = page.locator('#apply-status');
     await expect(status).toContainText('Your message has not been sent.');
@@ -154,11 +158,13 @@ test('an application posts join: true and every link, one per line', async ({ pa
   await openPage(page, '/#join');
   await fillContact(page);
   await page.getByLabel(JOIN).check();
+  await page.getByLabel(GROUP).fill('  Tech for Good Example ');
   await page.getByLabel(LINKS).fill('https://example.org/one\n\n  https://example.org/two  \n');
   await page.getByRole('button', { name: 'Send application' }).click();
   await expect(page.locator('#apply-status')).toContainText('Thank you. Your message has been sent.');
   expect(Number.isInteger(sent.elapsedMs) && sent.elapsedMs >= 0, JSON.stringify(sent)).toBe(true);
-  expect(sent).toEqual({ name: 'Sam Example', email: 'sam@example.org', message: '', join: true, eventLinks: ['https://example.org/one', 'https://example.org/two'], elapsedMs: sent.elapsedMs });
+  // groupName, trimmed (Ed, 2026-12-04)
+  expect(sent).toEqual({ name: 'Sam Example', email: 'sam@example.org', message: '', join: true, groupName: 'Tech for Good Example', eventLinks: ['https://example.org/one', 'https://example.org/two'], elapsedMs: sent.elapsedMs });
 });
 
 test('a filled trap field sends nothing and does not claim success', async ({ page }) => {
@@ -176,7 +182,6 @@ test('a filled trap field sends nothing and does not claim success', async ({ pa
 
 // Ed, 2026-12-04 (question 68 b): an optional postcode inside the join part,
 // so the network can put an applicant in touch with the nearest organiser.
-const POSTCODE = 'Postcode (optional)';
 test('the optional postcode field shows only when joining', async ({ page }) => {
   await openPage(page, '/#join');
   const field = page.getByLabel(POSTCODE);
@@ -196,6 +201,7 @@ test('an application with a postcode sends it, trimmed', async ({ page }) => {
   await openPage(page, '/#join');
   await fillContact(page);
   await page.getByLabel(JOIN).check();
+  await page.getByLabel(GROUP).fill('Tech for Good Example');
   await page.getByLabel(POSTCODE).fill('  BS1 4DJ ');
   await page.getByLabel(LINKS).fill('https://example.org/one');
   await page.getByRole('button', { name: 'Send application' }).click();
@@ -210,10 +216,48 @@ test('a message never sends a postcode, even one typed before unticking', async 
   await openPage(page, '/#join');
   await fillContact(page);
   await page.getByLabel(JOIN).check();
+  await page.getByLabel(GROUP).fill('Tech for Good Example');
   await page.getByLabel(POSTCODE).fill('BS1');
   await page.getByLabel(JOIN).uncheck();
   await page.getByLabel('Message').fill('Hello!');
   await page.getByRole('button', { name: 'Send message' }).click();
   await expect(page.locator('#apply-status')).toContainText('Thank you. Your message has been sent.');
   expect('postcode' in sent).toBe(false);
+  expect('groupName' in sent).toBe(false); // nor the group name (Ed, 2026-12-04)
+});
+
+// The live intake function (COORDINATOR, 2026-12-04). No test sends to it:
+// helpers.js blocks the address, and this test answers for it.
+test('the form sends to the live intake function, and on {ok:true} says thank you with no fallback', async ({ page }) => {
+  const { readFileSync } = require('fs');
+  const config = readFileSync(require('path').join(__dirname, '..', 'docs', 'js', 'config.js'), 'utf8');
+  expect(config).toContain(`applicationEndpoint: '${LIVE_ENDPOINT}'`);
+  await openPage(page, '/#join');
+  let sent = null;
+  await page.route(LIVE_ENDPOINT, (route) => { sent = route.request().postDataJSON(); return route.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' }); });
+  await fillContact(page);
+  await page.getByLabel('Message').fill('Hello!');
+  await page.getByRole('button', { name: 'Send message' }).click();
+  const status = page.locator('#apply-status');
+  await expect(status).toContainText('Thank you. Your message has been sent.');
+  await expect(status).not.toContainText('ed@newspeak.house');
+  expect(sent).not.toBeNull();
+  expect(sent.message).toBe('Hello!');
+});
+
+// Ed, 2026-12-04: "If people are applying to join we should also ask them the
+// name of their group."
+test('the group name shows only when joining, first in that part, and is required', async ({ page }) => {
+  await openPage(page, '/#join');
+  const field = page.getByLabel(GROUP);
+  await expect(field).toBeHidden();
+  await page.getByLabel(JOIN).check();
+  await expect(field).toBeVisible();
+  await expect(field).toHaveAttribute('autocomplete', 'organization');
+  await expect(field).toHaveAttribute('maxlength', '120');
+  await expect(field).toHaveJSProperty('required', true);
+  const order = await page.locator('#apply-join-part input, #apply-join-part textarea').evaluateAll((ns) => ns.map((n) => n.name));
+  expect(order).toEqual(['groupName', 'postcode', 'eventLinks']);
+  await page.getByLabel(JOIN).uncheck();
+  await expect(field).toHaveJSProperty('required', false);
 });
