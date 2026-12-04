@@ -1,7 +1,7 @@
 // The whole-page layout (Ed, 2026-11-30, question 61 a, and "combine the
 // statement and the collage"): the statement is a tile of the opening mosaic;
 // below it one column; bigger headings each with the four-colour bar; events
-// in two columns on desktop; a footer with the mark and the name. Written by hand.
+// in one column (Ed, 2026-12-04); a footer with the mark and the name. Written by hand.
 const { test, expect } = require('@playwright/test');
 const { openPage } = require('./helpers');
 
@@ -78,13 +78,22 @@ for (const id of ['events', 'directory', 'join']) {
   });
 }
 
-test('on desktop the upcoming events sit in two columns', async ({ page }) => {
+// Ed, 2026-12-04: "single column, since dates are in a linear order" (was two
+// columns on desktop since 2026-11-30).
+test('every event box, upcoming and past, is in one full-width column', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-11-29T12:00:00'));
   await openPage(page);
-  const rects = await page.locator('#events-upcoming .event').evaluateAll((es) => es.map((e) => { const r = e.getBoundingClientRect(); return [r.left, r.top]; }));
-  expect(rects.length).toBe(2);
-  if (isDesktop(page)) expect(Math.abs(rects[0][1] - rects[1][1])).toBeLessThan(2); // side by side
-  else expect(rects[1][1]).toBeGreaterThan(rects[0][1]); // stacked
+  await page.getByRole('button', { name: 'Past Events', exact: true }).click();
+  const g = await page.evaluate(() => {
+    const col = document.getElementById('events-upcoming').getBoundingClientRect();
+    return { col: [col.left, col.width], boxes: Array.from(document.querySelectorAll('#events .event')).map((e) => { const r = e.getBoundingClientRect(); return [r.left, r.width, r.top]; }) };
+  });
+  expect(g.boxes.length).toBe(10);
+  for (const [left, width] of g.boxes) {
+    expect(Math.abs(left - g.col[0])).toBeLessThanOrEqual(1);
+    expect(Math.abs(width - g.col[1])).toBeLessThanOrEqual(1);
+  }
+  for (let i = 1; i < g.boxes.length; i++) expect(g.boxes[i][2]).toBeGreaterThan(g.boxes[i - 1][2]); // one above the next
 });
 
 test('the footer has the mark and the name, and no "Get in touch" link', async ({ page }) => {

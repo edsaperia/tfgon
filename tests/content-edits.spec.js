@@ -14,7 +14,20 @@ test('the intro has no fold button and is always shown', async ({ page }) => {
   await expect(intro.locator('img')).toHaveCount(1);
 });
 
-test('the events list is exactly these ten, date and name only, in this order', async ({ page }) => {
+// Ed, 2026-12-04: a sentence about each event, under its name (was date and name only).
+const ABOUT = [
+  ['Q2 2027', '2027 Retreat (Bristol)', 'Our in-person gathering for 2027, hosted in Bristol by Tech4Good South West.'],
+  ['3 March 2027', 'Quarterly Online Meeting', 'Members meet online to share news and plan the months ahead.'],
+  ['25 November 2026', 'Quarterly Online Meeting', 'Members voted the network’s public profile their top topic, and this website came out of it.'],
+  ['11 November 2026', 'Organising Tools Workshop', 'A lunch-and-learn hosted by CAST, where organisers shared the tools, AI and otherwise, that help them run their communities.'],
+  ['2 September 2026', 'Quarterly Online Meeting', 'The first online quarterly after Newcastle, hosted by ThirdSectorLab.'],
+  ['18–19 May 2026', '2026 Retreat (Newcastle)', 'Two days in Newcastle where everyone present agreed the network’s statement of purpose.'],
+  ['18 May 2024', 'Retreat (London)', 'An unconference at Anomalous Space on tech for just and regenerative futures, ending with a social at Newspeak House.'],
+  ['13 October 2023', 'Retreat (Manchester)', 'A day of open sessions and shared meals at Huckletree Ancoats in Manchester.'],
+  ['24 March 2023', 'Retreat (London)', 'An unconference at 4th Floor Studios in Whitechapel, with organisers from across the UK setting the agenda.'],
+  ['24–25 September 2021', 'Retreat (London)', 'The network’s first retreat, at Newspeak House, five months after its launch in April 2021.'],
+];
+test('the events list is exactly these ten, each with its date, name and sentence, in this order', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-11-29T12:00:00'));
   await openPage(page, '/#events');
   const events = page.locator('#events .event');
@@ -22,23 +35,27 @@ test('the events list is exactly these ten, date and name only, in this order', 
   const shown = await events.evaluateAll((es) => es.map((e) => [
     e.querySelector('.event-date').textContent.trim(),
     e.querySelector('.event-title').textContent.trim(),
+    (e.querySelector('.event-about') || { textContent: '' }).textContent.trim(),
     e.textContent.replace(/\s+/g, ''),
   ]));
-  expect(shown.map((s) => [s[0], s[1]])).toEqual([
-    ['Q2 2027', '2027 Retreat (Bristol)'],
-    ['3 March 2027', 'Quarterly Online Meeting'],
-    ['25 November 2026', 'Quarterly Online Meeting'],
-    ['11 November 2026', 'Organising Tools Workshop'],
-    ['2 September 2026', 'Quarterly Online Meeting'],
-    ['18–19 May 2026', '2026 Retreat (Newcastle)'],
-    // Three earlier retreats (Ed, 2026-11-30, question 53 a).
-    ['18 May 2024', 'Retreat (London)'],
-    ['13 October 2023', 'Retreat (Manchester)'],
-    ['24 March 2023', 'Retreat (London)'],
-    ['24–25 September 2021', 'Retreat (London)'], // Ed, 2026-11-30, question 55 a
-  ]);
-  // nothing else in each event: no format, place, time or note
-  for (const [date, name, all] of shown) expect(all).toBe(`${date}${name}`.replace(/\s+/g, ''));
+  expect(shown.map((x) => x.slice(0, 3))).toEqual(ABOUT);
+  // nothing else in each event: no format, place, time or link
+  for (const [date, name, about, all] of shown) expect(all).toBe(`${date}${name}${about}`.replace(/\s+/g, ''));
+  await expect(page.locator('#events .event a')).toHaveCount(0);
+});
+
+test('an event with no sentence shows none', async ({ page }) => {
+  await page.route('**/data/events.json', async (route) => {
+    const data = await (await route.fetch()).json();
+    delete data.events[0].about;
+    await route.fulfill({ json: data });
+  });
+  await page.clock.setFixedTime(new Date('2026-11-29T12:00:00'));
+  await openPage(page, '/#events');
+  const first = page.locator('#events-upcoming .event').first();
+  await expect(first.locator('.event-title')).toHaveText('2027 Retreat (Bristol)');
+  await expect(first.locator('.event-about')).toHaveCount(0);
+  await expect(page.locator('#events-upcoming .event').nth(1).locator('.event-about')).toHaveCount(1);
 });
 
 // The not-sent message and the links box are tested in form.spec.js, since Ed

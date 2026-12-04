@@ -157,14 +157,16 @@
     return start.getUTCDate() + ' ' + MONTHS[start.getUTCMonth()] + ' – ' + dayText(end);
   }
 
-  // Only the date and the name (Ed, 2026-11-29).
+  // The date, the name and, when there is one, a sentence (Ed, 2026-12-04).
   function eventItem(event, upcoming) {
     var date = event.start
       ? el('time', { className: 'event-date', datetime: event.start, text: eventDate(event) })
       : el('span', { className: 'event-date', text: eventDate(event) });
     return el('li', { className: 'event' + (upcoming ? ' event-upcoming' : '') }, [
       date,
-      el('h4', { className: 'event-title', text: event.name })
+      el('h4', { className: 'event-title', text: event.name }),
+      // one sentence about it, when the data has one (Ed, 2026-12-04)
+      event.about ? el('p', { className: 'event-about', text: event.about }) : null
     ]);
   }
 
