@@ -7,7 +7,7 @@ const FALLBACK = 'ed@newspeak.house'; // Ed's choice (2026-11-29)
 const HEADING = 'Get in touch / Apply to join';
 const LINKS = 'Links to tech-for-good events you’ve organised';
 const JOIN = 'I want to join the network';
-const GROUP = 'Your group’s name'; // Ed, 2026-12-04
+const GROUP = 'Your group’s name (optional)'; // Ed, 2026-12-04: optional
 const POSTCODE = 'Postcode (optional)';
 const INTRO = 'The network is for people who run tech-for-good communities in the UK. If you run a community and would like to be part of it, you can apply:';
 
@@ -91,13 +91,13 @@ test('with the toggle off, an empty form asks for name, email and a message', as
   await expect(page.locator('#apply-status')).toBeEmpty();
 });
 
-test('with the toggle on, the group name and links are required and the message is optional', async ({ page }) => {
+test('with the toggle on, the links are required; the group name and message are optional', async ({ page }) => {
   await openPage(page, '/#join');
   await fillContact(page);
   await page.getByLabel(JOIN).check();
   await page.getByRole('button', { name: 'Send application' }).click();
-  await expect(page.locator('.field-error')).toHaveText([/Enter your group’s name/, /Add a link/]);
-  await expect(page.getByLabel(GROUP)).toBeFocused();
+  await expect(page.locator('.field-error')).toHaveText([/Add a link/]); // only the links (Ed made the group name optional)
+  await expect(page.getByLabel(LINKS)).toBeFocused();
   await expect(page.locator('#apply-status')).toBeEmpty();
 });
 
@@ -247,7 +247,7 @@ test('the form sends to the live intake function, and on {ok:true} says thank yo
 
 // Ed, 2026-12-04: "If people are applying to join we should also ask them the
 // name of their group."
-test('the group name shows only when joining, first in that part, and is required', async ({ page }) => {
+test('the group name shows only when joining, first in that part, and is optional', async ({ page }) => {
   await openPage(page, '/#join');
   const field = page.getByLabel(GROUP);
   await expect(field).toBeHidden();
@@ -255,9 +255,24 @@ test('the group name shows only when joining, first in that part, and is require
   await expect(field).toBeVisible();
   await expect(field).toHaveAttribute('autocomplete', 'organization');
   await expect(field).toHaveAttribute('maxlength', '120');
-  await expect(field).toHaveJSProperty('required', true);
+  await expect(field).toHaveJSProperty('required', false); // optional (Ed, 2026-12-04)
   const order = await page.locator('#apply-join-part input, #apply-join-part textarea').evaluateAll((ns) => ns.map((n) => n.name));
   expect(order).toEqual(['groupName', 'postcode', 'eventLinks']);
   await page.getByLabel(JOIN).uncheck();
   await expect(field).toHaveJSProperty('required', false);
+});
+
+test('an application with an empty group name is sent, without groupName', async ({ page }) => {
+  await setEndpoint(page, '/test-endpoint');
+  let sent;
+  await page.route('**/test-endpoint', (route) => { sent = route.request().postDataJSON(); return route.fulfill({ status: 201, body: '{}' }); });
+  await openPage(page, '/#join');
+  await fillContact(page);
+  await page.getByLabel(JOIN).check();
+  await page.getByLabel(GROUP).fill('   ');
+  await page.getByLabel(LINKS).fill('https://example.org/one');
+  await page.getByRole('button', { name: 'Send application' }).click();
+  await expect(page.locator('#apply-status')).toContainText('Thank you. Your message has been sent.');
+  expect(sent.join).toBe(true);
+  expect('groupName' in sent).toBe(false);
 });
