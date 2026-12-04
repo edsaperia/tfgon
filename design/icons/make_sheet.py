@@ -13,6 +13,7 @@ ap = argparse.ArgumentParser(); ap.add_argument("--size", type=int, default=48);
 a = ap.parse_args(); S = a.size
 cells = "".join(f'<figure><img src="{s}.svg" width="{S}" height="{S}" alt=""><figcaption>{p["label"]}</figcaption></figure>' for s, p in PLACES.items())
 drafts = "".join(f'<figure class="pair"><div><img src="../../reference/event-icons/{s}-poly.svg" width="{S}" height="{S}" alt=""><img src="{s}.svg" width="{S}" height="{S}" alt=""></div><figcaption>{s.title()}: draft → new</figcaption></figure>' for s in ("london", "manchester", "newcastle", "bristol"))
+nh = f'<figure class="pair"><div><img src="reference/newspeak-house-logo.png" width="{S}" height="{S}" alt=""><img src="newspeak-house.svg" width="{S}" height="{S}" alt=""></div><figcaption>Newspeak House: its logo → icon</figcaption></figure>'
 small = "".join(f'<img src="{s}.svg" width="24" height="24" alt="" title="{p["label"]}">' for s, p in PLACES.items())
 html = f"""<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><title>TFGON place icons</title>
 <style>
@@ -27,7 +28,7 @@ figure {{ margin: 0; text-align: center; }} figcaption {{ margin-top: 6px; color
 </style></head><body>
 <h1>TFGON place icons</h1><p>{len(PLACES)} icons: the 63 Primary Urban Areas and Newspeak House, shown at {S} px on the site's background.</p>
 <div class="grid">{cells}</div>
-<h2>The coordinator's drafts beside their replacements</h2><div class="pairs">{drafts}</div>
+<h2>The coordinator's drafts beside their replacements, and Newspeak House's logo beside its icon</h2><div class="pairs">{drafts}{nh}</div>
 <h2>At 24 px</h2><div class="small">{small}</div>
 </body></html>"""
 (HERE / "contact-sheet.html").write_text(html)

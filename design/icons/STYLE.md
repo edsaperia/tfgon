@@ -59,6 +59,7 @@ Each facet is drawn with a 0.3-unit stroke in its own colour, which hides the ha
 - Pick **a public landmark or a long-standing civic symbol** a UK reader would recognise: a bridge, tower, cathedral, pier, building or natural feature, or an emblem like Manchester's bee or the Derby Ram.
 - **Make it distinguishable from the other icons at 48 px.** Before adding a bridge or a tower, look at the ones already in the set. Change the motif or the composition (a side view, a different silhouette, an object instead of a building) so no two icons look alike. The set already has suspension, arch, iron, cantilever and transporter bridges, and towers with spires, domes, clocks and battlements.
 - **One motif per place.** Where it was a judgement call, the table below gives an alternative.
+- **The one exception is Newspeak House**, whose icon adapts its own logo (the hollowed-out book). Newspeak House is Ed's organisation and he chose this (2026-12-04). Don't adapt any other organisation's logo.
 
 ## 7. Practicalities
 
@@ -172,4 +173,4 @@ The list is Centre for Cities' 63 Primary Urban Areas, plus Newspeak House.
 | Wigan | `wigan.svg` | Wigan Pier, the canalside warehouses, with a narrowboat |  |
 | Worthing | `worthing.svg` | Worthing Pier and its Art Deco pavilion |  |
 | York | `york.svg` | York Minster's west front |  |
-| Newspeak House | `newspeak-house.svg` | 133 Bethnal Green Road: a narrow Victorian corner pub building |  |
+| Newspeak House | `newspeak-house.svg` | Newspeak House's own logo, the hollowed-out book, redrawn in neon facets (Ed, 2026-12-04: adapting it is his call). The original is in `reference/`. | |

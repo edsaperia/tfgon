@@ -475,15 +475,20 @@ def _():
     parts = [facets(front)] + [facets(spike(x, 8.5, 3, 5)) for x in (9.5, 18.5, 45.5, 54.5)]
     return parts + [arch_cut(26, 38, 34, 46, True), arch_cut(28, 36, 50), slit(13, 18, 30), slit(49, 18, 30)]
 
-@place("newspeak-house", "Newspeak House", "133 Bethnal Green Road: a narrow Victorian corner pub building")
+@place("newspeak-house", "Newspeak House", "Newspeak House's own logo, the hollowed-out book, in neon facets (Ed, 2026-12-04: adapting it is his call)")
 def _():
-    left = [(6, 20), (25, 15), (25, 58), (6, 56)]
-    corner = [(25, 15), (33, 15), (33, 58), (25, 58)]
-    right = [(33, 15), (58, 20), (58, 56), (33, 58)]
-    parts = [facets(left, 8), facets(corner, 8), facets(right, 8), facets(rect(10, 9, 15, 18), 9), facets(rect(46, 10, 51, 18), 9)]
-    for y in (22, 33):
-        parts += [cut([(9, y + 1), (13, y), (13, y + 7), (9, y + 7.5)]), cut([(17, y - 0.2), (21, y - 1), (21, y + 6.5), (17, y + 7)])]
-        parts += [cut(rect(27, y, 31, y + 7))]
-        parts += [cut([(37, y - 0.5), (41, y), (41, y + 7), (37, y + 6.6)]), cut([(46, y + 0.6), (50, y + 1.2), (50, y + 8), (46, y + 7.6)])]
-    parts += [cut([(8, 46), (23, 45), (23, 54), (8, 54.5)]), cut(rect(27, 45, 31, 58)), cut([(35, 45), (56, 46.5), (56, 54), (35, 54)])]
-    return parts + [band(43, 44.5, 6, 58)]
+    # Corners measured from the logo on newspeak.house (book-logo-white.png, 238 px), scaled to the grid,
+    # then fitted into the 4..60 safe area.
+    fit = lambda pts: scale(pts, 0.88, 32, 33.5)
+    cover = [(2, 22), (33.6, 9), (62, 27), (30, 40)]
+    spine = [(2, 22), (30, 40), (29, 57.5), (17, 52.5), (8, 47.5), (3, 40.5), (1.5, 31)]
+    pages = [(30, 40), (62, 27), (62, 45.5), (29, 57.5)]
+    hole_out = [(18, 20.5), (33, 13), (45, 21.5), (31, 29.5)]
+    hole_floor = [(21.5, 24), (33, 18.5), (41.5, 24.5), (31.5, 29.5)]
+    parts = [facets(fit(cover), 9), facets(fit(spine), 8), facets(fit(pages), 8)]
+    parts += [line(fit([(2, 22), (30, 40), (62, 27)]), INK, 1.6), line(fit([(30, 40), (29, 57.5)]), INK, 1.4)]   # face edges, as in the logo
+    parts += [cut(fit(hole_floor)), line(fit(hole_out + [hole_out[0]]), INK, 1.6)]
+    parts += [line(fit([hole_out[k], hole_floor[k]]), INK, 1.4) for k in range(3)]
+    parts += [line(fit([(29.8, 44.4 + k * 4.4), (62, 31.6 + k * 4.6)]), INK, 1.4) for k in range(3)]   # page edges
+    parts += [line(fit([(10.4, 27.4), (7.5, 46.5)]), INK, 1.6), line(fit([(21.6, 34.6), (19.5, 53)]), INK, 1.6)]  # bands across the spine
+    return parts
