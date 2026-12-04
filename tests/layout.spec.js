@@ -102,7 +102,10 @@ test('the footer has the mark and the name, and no "Get in touch" link', async (
   await expect(f).toHaveCount(1);
   await expect(f.locator('img[src="img/mark-plain.svg"]')).toBeVisible();
   await expect(f).toContainText('Tech for Good Organisers Network');
-  await expect(f.locator('a')).toHaveCount(0);
+  // Since 2026-12-04 (Ed) its one link is to the repository (footer.spec.js);
+  // this used to expect no link at all.
+  await expect(f.getByRole('link', { name: /get in touch/i })).toHaveCount(0);
+  await expect(f.locator('a[href^="#"]')).toHaveCount(0);
 });
 
 // Ed, 2026-11-30 (question 62 b): the form fills the column; the directory's
