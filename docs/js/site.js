@@ -162,11 +162,19 @@
     var date = event.start
       ? el('time', { className: 'event-date', datetime: event.start, text: eventDate(event) })
       : el('span', { className: 'event-date', text: eventDate(event) });
+    // An icon at the left: a place's picture, or the network's mark for "logo".
+    // With none, the space stays empty so every box keeps one text edge (Ed, 2026-12-04).
+    var icon = event.icon
+      ? el('img', { src: event.icon === 'logo' ? 'img/mark-plain.svg' : 'img/icons/' + event.icon + '.svg', alt: '', width: '48', height: '48' })
+      : null;
     return el('li', { className: 'event' + (upcoming ? ' event-upcoming' : '') }, [
-      date,
-      el('h4', { className: 'event-title', text: event.name }),
-      // one sentence about it, when the data has one (Ed, 2026-12-04)
-      event.about ? el('p', { className: 'event-about', text: event.about }) : null
+      el('span', { className: 'event-icon' }, [icon]),
+      el('div', { className: 'event-text' }, [
+        date,
+        el('h4', { className: 'event-title', text: event.name }),
+        // one sentence about it, when the data has one (Ed, 2026-12-04)
+        event.about ? el('p', { className: 'event-about', text: event.about }) : null
+      ])
     ]);
   }
 

@@ -190,9 +190,10 @@ test('one left text edge in the events list and in the directory column', async 
   await page.locator('#past-events .fold-toggle').click();
   await page.locator('.past .fold-toggle').click();
   await page.locator('#community-list').getByRole('button', { name: /Tech4Good South West/ }).click();
-  // Events sit in two columns since 2026-11-30 (Ed), so the edge is measured
-  // from each box's own left side.
-  const inset = await page.evaluate(() => Array.from(document.querySelectorAll('.event .event-date, #past-events .fold-label')).map((n) => {
+  // The edge is measured from each box's own left side. Since 2026-12-04 (Ed,
+  // event icons) the events' text sits right of an icon, so the Past Events
+  // fold label is no longer in this group (it was).
+  const inset = await page.evaluate(() => Array.from(document.querySelectorAll('.event .event-date')).map((n) => {
     const box = n.closest('.event, .fold-toggle').getBoundingClientRect(); return Math.round((n.getBoundingClientRect().left - box.left) * 10) / 10;
   }));
   expect(inset.length).toBeGreaterThan(5);

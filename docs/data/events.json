@@ -1,15 +1,15 @@
 {
-  "_about": "The network's own meetings (TFGON events). One entry per meeting: its 'name' and its date. Give the date as 'start' (YYYY-MM-DD) and, for a meeting over several days, 'end'; or, when only the quarter is known, as 'quarter' (YYYY-Qn, for example 2027-Q2) and no 'start'. Optionally 'about': one sentence about the meeting, plain text, shown under its name; it is public, so never a link or a private detail. The page shows the date, the name and the sentence, newest first, in one column. A meeting is upcoming until the day after it ends; a quarter-only meeting until its quarter ends. Never put a meeting link here: this file is public.",
+  "_about": "The network's own meetings (TFGON events). One entry per meeting: its 'name' and its date. Give the date as 'start' (YYYY-MM-DD) and, for a meeting over several days, 'end'; or, when only the quarter is known, as 'quarter' (YYYY-Qn, for example 2027-Q2) and no 'start'. Optionally 'about': one sentence about the meeting, plain text, shown under its name; it is public, so never a link or a private detail. Optionally 'icon': the picture at the left of its box, either a place's name as a file in img/icons (for example 'bristol' for img/icons/bristol.svg) or 'logo' for the network's mark; with none, the space is left empty. The page shows the icon, the date, the name and the sentence, newest first, in one column. A meeting is upcoming until the day after it ends; a quarter-only meeting until its quarter ends. Never put a meeting link here: this file is public.",
   "events": [
-    {"name": "2027 Retreat (Bristol)", "quarter": "2027-Q2", "about": "Our in-person gathering for 2027, hosted in Bristol by Tech4Good South West."},
-    {"name": "Quarterly Online Meeting", "start": "2027-03-03", "about": "Members meet online to share news and plan the months ahead."},
-    {"name": "Quarterly Online Meeting", "start": "2026-11-25", "about": "Members voted the network’s public profile their top topic, and this website came out of it."},
-    {"name": "Organising Tools Workshop", "start": "2026-11-11", "about": "A lunch-and-learn hosted by CAST, where organisers shared the tools, AI and otherwise, that help them run their communities."},
-    {"name": "Quarterly Online Meeting", "start": "2026-09-02", "about": "The first online quarterly after Newcastle, hosted by ThirdSectorLab."},
-    {"name": "2026 Retreat (Newcastle)", "start": "2026-05-18", "end": "2026-05-19", "about": "Two days in Newcastle where everyone present agreed the network’s statement of purpose."},
-    {"name": "Retreat (London)", "start": "2024-05-18", "about": "An unconference at Anomalous Space on tech for just and regenerative futures, ending with a social at Newspeak House."},
-    {"name": "Retreat (Manchester)", "start": "2023-10-13", "about": "A day of open sessions and shared meals at Huckletree Ancoats in Manchester."},
-    {"name": "Retreat (London)", "start": "2023-03-24", "about": "An unconference at 4th Floor Studios in Whitechapel, with organisers from across the UK setting the agenda."},
-    {"name": "Retreat (London)", "start": "2021-09-24", "end": "2021-09-25", "about": "The network’s first retreat, at Newspeak House, five months after its launch in April 2021."}
+    {"name": "2027 Retreat (Bristol)", "quarter": "2027-Q2", "about": "Our in-person gathering for 2027, hosted in Bristol by Tech4Good South West.", "icon": "bristol"},
+    {"name": "Quarterly Online Meeting", "start": "2027-03-03", "about": "Members meet online to share news and plan the months ahead.", "icon": "logo"},
+    {"name": "Quarterly Online Meeting", "start": "2026-11-25", "about": "Members voted the network’s public profile their top topic, and this website came out of it.", "icon": "logo"},
+    {"name": "Organising Tools Workshop", "start": "2026-11-11", "about": "A lunch-and-learn hosted by CAST, where organisers shared the tools, AI and otherwise, that help them run their communities.", "icon": "logo"},
+    {"name": "Quarterly Online Meeting", "start": "2026-09-02", "about": "The first online quarterly after Newcastle, hosted by ThirdSectorLab.", "icon": "logo"},
+    {"name": "2026 Retreat (Newcastle)", "start": "2026-05-18", "end": "2026-05-19", "about": "Two days in Newcastle where everyone present agreed the network’s statement of purpose.", "icon": "newcastle"},
+    {"name": "Retreat (London)", "start": "2024-05-18", "about": "An unconference at Anomalous Space on tech for just and regenerative futures, ending with a social at Newspeak House.", "icon": "london"},
+    {"name": "Retreat (Manchester)", "start": "2023-10-13", "about": "A day of open sessions and shared meals at Huckletree Ancoats in Manchester.", "icon": "manchester"},
+    {"name": "Retreat (London)", "start": "2023-03-24", "about": "An unconference at 4th Floor Studios in Whitechapel, with organisers from across the UK setting the agenda.", "icon": "london"},
+    {"name": "Retreat (London)", "start": "2021-09-24", "end": "2021-09-25", "about": "The network’s first retreat, at Newspeak House, five months after its launch in April 2021.", "icon": "newspeak-house"}
   ]
 }
