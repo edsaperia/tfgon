@@ -2,6 +2,8 @@
 
 **TFGON** (the Tech for Good Organisers Network) is a new project of Ed's (2026-11-27). Its first piece of work is **a website for the network**: who it is for, its events, and how to join (Ed, 2026-11-27). What the network is, who runs it and what the site says are Ed's to tell the coordinator in its session.
 
+When this file describes the code differently from how it is, follow the code, say so, and fix this file in the same PR; when it is hard to tell which is right, ask Ed (a builder through its coordinator). Rules about how we work still win: see dev-ops AGENTS.md.
+
 - **Owner:** Ed (`edsaperia`). Repository `edsaperia/tfgon`, public (Ed, 2026-11-27); created empty, with a README, by the dev-ops coordinator on 2026-11-27.
 - **Hosting:** **GitHub Pages, published from `main`**, on the techforgoodorganisers.uk domain. Use it unless the site needs something it can't provide, and if so, bring that back to Ed. Traffic will be tiny (Ed, 2026-11-27). So the site is static: ready-made pages, with no server, database or logins.
 - **Deploys:** nothing yet. Once Pages is serving, every merge to `main` that changes what is served is a deploy, and is asked of Ed first. A merge that touches only documents (such as this file) deploys nothing that matters and is the coordinator's own.
