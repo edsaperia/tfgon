@@ -25,7 +25,9 @@ Every open ask of Ed, recorded the turn it is made (CONVENTIONS, 2026-12-07). An
 - *Outside links on the site* (asked 2026-12-04): check the 23 communities' website and meetup links on the live site and report any that are dead or wrong. The coordinator can't reach those hosts.
 - *Members' postcode districts* (asked 2026-12-04): confirm or correct the coordinator's guesses in `tfgon-internal` `data/members.json`.
 - *"Not secure" in Ed's browser* (asked 2026-12-04): reopen the site in a new tab and, if the warning persists, send what clicking it says. The certificate and redirects checked out.
-- *Next step* (question 75, asked 2026-12-07): what to work on next.
+- *Merge PR #4* (asked 2026-12-08): this ledger change, documents only.
+
+**Paused** (Ed, 2026-12-08, question 75 d): no new work for now. The coordinator makes content changes as Ed sends them, each by pull request. Options offered for later: AI review of applications (recommended), organisers' contacts once they consent, a newsletter.
 
 ## The network (Ed, 2026-11-27)
 
